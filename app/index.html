@@ -6,20 +6,26 @@
 <title>视频下载器</title>
 <style>
 :root{
-  --bg: oklch(0.962 0.006 90);
-  --card: oklch(0.995 0.003 90);
-  --line: oklch(0.882 0.007 90);
-  --line-soft: oklch(0.925 0.006 90);
-  --ink: oklch(0.27 0.012 260);
-  --ink-hover: oklch(0.36 0.012 260);
+  /* 参考 Motrix / 主流下载管理器：冷灰底 + 白色卡片 + 单一蓝色强调 + 状态色克制 */
+  --bg: oklch(0.955 0.008 260);
+  --sidebar: oklch(0.928 0.010 260);
+  --card: oklch(0.995 0.003 260);
+  --line: oklch(0.905 0.008 260);
+  --line-soft: oklch(0.93 0.007 260);
+  --ink: oklch(0.28 0.015 260);
   --text-2: oklch(0.50 0.012 260);
   --text-3: oklch(0.63 0.010 260);
-  --go: oklch(0.60 0.13 165);
-  --go-soft: oklch(0.60 0.13 165 / 0.12);
-  --danger: oklch(0.57 0.17 28);
-  --danger-soft: oklch(0.57 0.17 28 / 0.10);
-  --radius: 12px;
-  --shadow: 0 1px 2px oklch(0.27 0.012 260 / 0.05), 0 2px 8px oklch(0.27 0.012 260 / 0.04);
+  --blue: oklch(0.55 0.15 255);
+  --blue-hover: oklch(0.49 0.15 255);
+  --blue-soft: oklch(0.55 0.15 255 / 0.11);
+  --green: oklch(0.62 0.13 165);
+  --green-soft: oklch(0.62 0.13 165 / 0.12);
+  --red: oklch(0.57 0.17 28);
+  --red-soft: oklch(0.57 0.17 28 / 0.10);
+  --amber: oklch(0.66 0.13 75);
+  --amber-soft: oklch(0.66 0.13 75 / 0.14);
+  --radius: 14px;
+  --shadow: 0 1px 3px oklch(0.28 0.015 260 / 0.06);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -27,31 +33,61 @@ body{
   color:var(--ink);background:var(--bg);
   -webkit-font-smoothing:antialiased;min-height:100dvh;
 }
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 button{cursor:pointer;font:inherit;color:inherit}
 button:disabled{cursor:not-allowed;opacity:.45}
 .num{font-variant-numeric:tabular-nums}
 
-/* ---------- 顶栏 ---------- */
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:13px 24px;border-bottom:1px solid var(--line);
-  background:var(--card);
+.app{display:flex;min-height:100dvh}
+
+/* ---------- 侧边栏 ---------- */
+.sidebar{
+  width:212px;flex:none;background:var(--sidebar);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  padding:20px 12px 12px;
+  position:sticky;top:0;height:100dvh;
 }
-.brand{display:flex;align-items:center;gap:10px;font-size:16.5px;font-weight:700;letter-spacing:.02em}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font-size:16px;font-weight:700;letter-spacing:.02em;
+  padding:0 10px 18px;
+}
 .brand-mark{
-  width:28px;height:28px;border-radius:8px;background:var(--ink);
+  width:28px;height:28px;border-radius:8px;background:var(--blue);
   display:flex;align-items:center;justify-content:center;flex:none;
 }
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:9px;border:none;background:transparent;
+  font-size:14px;font-weight:500;color:var(--text-2);text-align:left;
+  transition:background .15s ease-out,color .15s ease-out;
+}
+.nav-item:hover{background:oklch(0.995 0.003 260 / 0.6);color:var(--ink)}
+.nav-item.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.sidebar-bottom{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
 .quit-btn{
-  display:inline-flex;align-items:center;gap:6px;
-  background:transparent;border:1px solid var(--line);border-radius:8px;
-  color:var(--text-2);font-size:13px;padding:6px 12px;
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:9px 10px;border-radius:9px;border:none;background:transparent;
+  font-size:14px;font-weight:500;color:var(--text-2);
   transition:all .15s ease-out;
 }
-.quit-btn:hover{border-color:var(--danger);color:var(--danger)}
+.quit-btn:hover{background:var(--red-soft);color:var(--red)}
 
-main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-direction:column;gap:16px}
+/* ---------- 内容区 ---------- */
+.content{
+  flex:1;min-width:0;display:flex;flex-direction:column;
+  padding:26px 28px 72px;
+}
+.content-inner{max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.page-head{display:flex;align-items:center;gap:12px}
+.page-head h1{font-size:26px;font-weight:750;letter-spacing:.01em}
+.count-pill{
+  font-size:12.5px;font-weight:600;color:var(--text-2);
+  background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:3px 11px;
+}
 
 /* ---------- 添加下载 ---------- */
 .add-card{
@@ -64,18 +100,18 @@ main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-dire
   background:var(--bg);border:1px solid var(--line);border-radius:9px;
   color:var(--ink);padding:11px 14px;transition:border-color .15s ease-out,background .15s ease-out;
 }
-#urlInput:focus{outline:none;border-color:var(--ink);background:var(--card)}
+#urlInput:focus{outline:none;border-color:var(--blue);background:var(--card)}
 #urlInput::placeholder{color:var(--text-3)}
 .btn{
   border:none;border-radius:9px;padding:11px 24px;
-  background:var(--ink);color:oklch(0.99 0.003 90);
+  background:var(--blue);color:oklch(0.99 0.005 260);
   font-size:14px;font-weight:600;white-space:nowrap;
   transition:background .15s ease-out,transform .1s ease-out;
 }
-.btn:hover:not(:disabled){background:var(--ink-hover)}
+.btn:hover:not(:disabled){background:var(--blue-hover)}
 .btn:active:not(:disabled){transform:scale(.97)}
-.hint{font-size:12.5px;color:var(--text-3);margin-top:8px;padding:0 4px}
-.hint.error{color:var(--danger)}
+.hint{font-size:12.5px;color:var(--text-3);margin-top:-6px;padding:0 4px}
+.hint.error{color:var(--red)}
 
 /* ---------- 解析结果面板 ---------- */
 .parse-panel{
@@ -103,7 +139,7 @@ main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-dire
 .parse-meta{font-size:12.5px;color:var(--text-2);margin-top:6px}
 .q-label{
   font-size:11.5px;font-weight:600;color:var(--text-3);
-  letter-spacing:.08em;margin:14px 0 8px;text-transform:uppercase;
+  letter-spacing:.09em;margin:14px 0 8px;
 }
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{
@@ -111,16 +147,11 @@ main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-dire
   color:var(--text-2);font-size:13px;padding:6px 15px;
   transition:all .15s ease-out;
 }
-.chip:hover{border-color:var(--ink);color:var(--ink)}
-.chip.active{background:var(--ink);border-color:var(--ink);color:oklch(0.99 0.003 90);font-weight:600}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.active{background:var(--blue-soft);border-color:var(--blue);color:var(--blue);font-weight:600}
 .parse-actions{margin-top:16px;display:flex;justify-content:flex-end}
 
 /* ---------- 任务列表 ---------- */
-.tasks-head{
-  display:flex;align-items:baseline;gap:10px;padding:2px 4px 0;
-}
-.tasks-head h2{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--text-2)}
-.tasks-count{font-size:12px;color:var(--text-3)}
 .task-list{list-style:none;display:flex;flex-direction:column;gap:10px}
 .task-row{
   display:flex;gap:14px;align-items:center;
@@ -131,7 +162,7 @@ main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-dire
 }
 @keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .task-thumb{
-  width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;
+  width:106px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;
   background:var(--bg);flex:none;border:1px solid var(--line-soft);
 }
 .task-body{flex:1;min-width:0}
@@ -143,25 +174,23 @@ main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-dire
   display:flex;align-items:center;gap:8px;margin-top:4px;
   font-size:12px;color:var(--text-3);flex-wrap:wrap;
 }
-.dot{width:7px;height:7px;border-radius:50%;background:var(--text-3);flex:none}
-.dot.run{background:var(--go)}
-.dot.done{background:var(--go)}
-.dot.err{background:var(--danger)}
-.badge{
+.pill{
   font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;
   background:var(--bg);color:var(--text-2);flex:none;
-  border:1px solid var(--line-soft);
 }
-.badge.done{background:var(--go-soft);color:var(--go);border-color:transparent}
-.badge.err{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.pill.run{background:var(--blue-soft);color:var(--blue)}
+.pill.proc{background:var(--amber-soft);color:var(--amber)}
+.pill.done{background:var(--green-soft);color:var(--green)}
+.pill.err{background:var(--red-soft);color:var(--red)}
 .task-bar{
-  height:5px;border-radius:999px;background:var(--bg);
-  margin-top:9px;overflow:hidden;border:1px solid var(--line-soft);
+  height:4px;border-radius:999px;background:var(--line-soft);
+  margin-top:9px;overflow:hidden;
 }
 .task-bar-fill{
-  height:100%;width:0%;border-radius:999px;background:var(--go);
+  height:100%;width:0%;border-radius:999px;background:var(--blue);
   transition:width .25s ease-out;
 }
+.task-row.done .task-bar-fill{background:var(--green)}
 .task-bar-fill.indeterminate{width:30%;animation:slide 1.1s ease-in-out infinite}
 @keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
 .task-stats{
@@ -169,7 +198,7 @@ main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-dire
   font-size:12px;color:var(--text-2);flex-wrap:wrap;
 }
 .task-msg{font-size:12px;margin-top:6px;color:var(--text-2)}
-.task-msg.err{color:var(--danger)}
+.task-msg.err{color:var(--red)}
 .task-actions{
   display:flex;flex-direction:column;gap:8px;flex:none;align-items:stretch;
 }
@@ -180,110 +209,145 @@ main{max-width:840px;margin:0 auto;padding:26px 20px 48px;display:flex;flex-dire
   text-decoration:none;white-space:nowrap;
   transition:all .15s ease-out;
 }
-.act:hover{border-color:var(--ink);color:var(--ink)}
-.act.primary{background:var(--go);border-color:var(--go);color:oklch(0.99 0.01 150)}
-.act.primary:hover{background:oklch(0.54 0.13 165);border-color:oklch(0.54 0.13 165);color:oklch(0.99 0.01 150)}
-.act.danger:hover{border-color:var(--danger);color:var(--danger)}
+.act:hover{border-color:var(--blue);color:var(--blue)}
+.act.primary{background:var(--blue);border-color:var(--blue);color:oklch(0.99 0.005 260)}
+.act.primary:hover{background:var(--blue-hover);border-color:var(--blue-hover);color:oklch(0.99 0.005 260)}
+.act.danger:hover{border-color:var(--red);color:var(--red)}
 
 /* ---------- 空状态 ---------- */
 .empty{
   border:1.5px dashed var(--line);border-radius:var(--radius);
-  padding:44px 20px;text-align:center;color:var(--text-3);
+  padding:52px 20px;text-align:center;color:var(--text-3);
 }
-.empty svg{width:38px;height:38px;margin-bottom:10px;opacity:.55}
+.empty svg{width:38px;height:38px;margin-bottom:10px;opacity:.5}
 .empty p{font-size:13.5px;line-height:1.8}
+
+/* ---------- 底部状态栏 ---------- */
+.statusbar{
+  position:fixed;left:212px;right:0;bottom:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 28px;
+  background:var(--card);border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--text-2);
+}
+.status-left,.status-right{display:flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.status-dot.busy{background:var(--blue)}
 
 /* ---------- 退出确认弹窗 ---------- */
 .overlay{
-  position:fixed;inset:0;background:oklch(0.27 0.012 260 / 0.35);
+  position:fixed;inset:0;background:oklch(0.28 0.015 260 / 0.35);
   display:flex;align-items:center;justify-content:center;padding:20px;
   z-index:10;
 }
 .modal{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:0 8px 32px oklch(0.27 0.012 260 / 0.18);
+  box-shadow:0 8px 32px oklch(0.28 0.015 260 / 0.18);
   padding:24px;max-width:360px;width:100%;
 }
 .modal h3{font-size:15.5px;margin-bottom:8px}
 .modal p{font-size:13.5px;color:var(--text-2)}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.modal .act.primary{background:var(--ink);border-color:var(--ink);color:oklch(0.99 0.003 90)}
-.modal .act.primary:hover{background:var(--ink-hover);border-color:var(--ink-hover)}
-
-footer{
-  text-align:center;font-size:12px;color:var(--text-3);padding:0 20px 32px;
-}
 
 [hidden]{display:none!important}
-@media (max-width:600px){
+@media (max-width:680px){
+  .app{flex-direction:column}
+  .sidebar{
+    width:100%;height:auto;position:static;flex-direction:row;align-items:center;
+    padding:10px 16px;border-right:none;border-bottom:1px solid var(--line);
+  }
+  .brand{padding:0}
+  .nav{flex-direction:row;margin-left:8px}
+  .sidebar-bottom{margin-top:0;margin-left:auto;padding-top:0;border-top:none}
+  .quit-btn{width:auto}
+  .quit-btn .quit-text{display:none}
+  .content{padding:18px 16px 72px}
+  .statusbar{left:0;padding:8px 16px}
   .parse-main{flex-direction:column}
   .parse-thumb{width:100%}
   .task-row{flex-wrap:wrap}
   .task-thumb{width:88px}
   .task-actions{flex-direction:row;width:100%;justify-content:flex-end}
-  .topbar{padding:12px 16px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M8 5.5v13l11-6.5-11-6.5z" fill="oklch(0.99 0.003 90)"/>
-      </svg>
-    </span>
-    视频下载器
-  </div>
-  <button class="quit-btn" id="quitBtn">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
-    退出程序
-  </button>
-</header>
-
-<main>
-  <!-- 添加下载 -->
-  <section>
-    <div class="add-card">
-      <input id="urlInput" type="url" placeholder="粘贴视频链接，支持 YouTube、X、Bilibili 等数千个站点" autocomplete="off">
-      <button class="btn" id="parseBtn">解析链接</button>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 5.5v13l11-6.5-11-6.5z" fill="#fff"/>
+        </svg>
+      </span>
+      视频下载器
     </div>
-    <p class="hint" id="parseHint">粘贴链接后自动解析，选择画质即可开始下载</p>
-  </section>
+    <nav class="nav">
+      <button class="nav-item active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        下载任务
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="quit-btn" id="quitBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+        <span class="quit-text">退出程序</span>
+      </button>
+    </div>
+  </aside>
 
-  <!-- 解析结果 -->
-  <section class="parse-panel" id="parsePanel" hidden>
-    <button class="parse-close" id="parseClose" aria-label="关闭">✕</button>
-    <div class="parse-main">
-      <img class="parse-thumb" id="parseThumb" alt="视频封面" referrerpolicy="no-referrer">
-      <div class="parse-info">
-        <p class="parse-title" id="parseTitle"></p>
-        <p class="parse-meta" id="parseMeta"></p>
-        <p class="q-label">选择清晰度</p>
-        <div class="chips" id="qualityChips"></div>
-        <div class="parse-actions">
-          <button class="btn" id="startBtn">开始下载</button>
+  <div class="content">
+    <div class="content-inner">
+      <header class="page-head">
+        <h1>下载任务</h1>
+        <span class="count-pill" id="tasksCount">0</span>
+      </header>
+
+      <!-- 添加下载 -->
+      <section>
+        <div class="add-card">
+          <input id="urlInput" type="url" placeholder="粘贴视频链接，支持 YouTube、X、Bilibili 等数千个站点" autocomplete="off">
+          <button class="btn" id="parseBtn">解析链接</button>
         </div>
+        <p class="hint" id="parseHint">粘贴链接后自动解析，选择画质即可开始下载</p>
+      </section>
+
+      <!-- 解析结果 -->
+      <section class="parse-panel" id="parsePanel" hidden>
+        <button class="parse-close" id="parseClose" aria-label="关闭">✕</button>
+        <div class="parse-main">
+          <img class="parse-thumb" id="parseThumb" alt="视频封面" referrerpolicy="no-referrer">
+          <div class="parse-info">
+            <p class="parse-title" id="parseTitle"></p>
+            <p class="parse-meta" id="parseMeta"></p>
+            <p class="q-label">选择清晰度</p>
+            <div class="chips" id="qualityChips"></div>
+            <div class="parse-actions">
+              <button class="btn" id="startBtn">开始下载</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 任务列表 -->
+      <ul class="task-list" id="taskList"></ul>
+      <div class="empty" id="emptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <p>暂无下载任务<br>在上方粘贴视频链接开始第一个下载</p>
       </div>
     </div>
-  </section>
+  </div>
+</div>
 
-  <!-- 任务列表 -->
-  <section>
-    <div class="tasks-head">
-      <h2>下载任务</h2>
-      <span class="tasks-count" id="tasksCount"></span>
-    </div>
-    <ul class="task-list" id="taskList"></ul>
-    <div class="empty" id="emptyState">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-      <p>暂无下载任务<br>在上方粘贴视频链接开始第一个下载</p>
-    </div>
-  </section>
-</main>
-
-<footer>下载完成的文件保存在程序目录的 downloads 文件夹</footer>
+<!-- 底部状态栏 -->
+<footer class="statusbar">
+  <div class="status-left">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">就绪</span>
+  </div>
+  <div class="status-right num" id="globalSpeed"></div>
+</footer>
 
 <!-- 退出确认 -->
 <div class="overlay" id="quitOverlay" hidden>
@@ -297,6 +361,6 @@ footer{
   </div>
 </div>
 
-<script type="module" src="./src/main.js?v=5"></script>
+<script type="module" src="./src/main.js?v=6"></script>
 </body>
 </html>
