@@ -11,6 +11,10 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+# 发布 Release 需要写权限
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
