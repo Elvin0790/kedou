@@ -1,4 +1,4 @@
-// 视频下载器前端逻辑（Motrix 风格：侧边栏 + 任务列表 + 底部状态栏）
+// 视频下载器前端逻辑（简约大气版：居中轴线 + 发丝线任务列表）
 
 const $ = (id) => document.getElementById(id);
 
@@ -15,9 +15,6 @@ const startBtn = $("startBtn");
 const taskList = $("taskList");
 const tasksCount = $("tasksCount");
 const emptyState = $("emptyState");
-const statusDot = $("statusDot");
-const statusText = $("statusText");
-const globalSpeed = $("globalSpeed");
 const quitBtn = $("quitBtn");
 const quitOverlay = $("quitOverlay");
 const quitText = $("quitText");
@@ -57,28 +54,9 @@ function modeLabel(mode) {
 }
 
 function updateCount() {
-  tasksCount.textContent = String(tasks.size);
-  emptyState.hidden = tasks.size > 0;
-}
-
-function updateStatusbar() {
-  let active = 0;
-  let speed = 0;
-  for (const t of tasks.values()) {
-    if (t.running) {
-      active++;
-      speed += t.speed || 0;
-    }
-  }
-  if (active > 0) {
-    statusDot.className = "status-dot busy";
-    statusText.textContent = `下载中 · ${active} 个任务`;
-    globalSpeed.textContent = speed > 0 ? `↓ ${fmtBytes(speed)}/s` : "";
-  } else {
-    statusDot.className = "status-dot";
-    statusText.textContent = "就绪";
-    globalSpeed.textContent = "";
-  }
+  const n = tasks.size;
+  tasksCount.textContent = n > 0 ? `${n} 个任务` : "暂无任务";
+  emptyState.hidden = n > 0;
 }
 
 // ---------- 解析 ----------
@@ -168,18 +146,24 @@ function createTaskRow(taskId, title, thumb, mode) {
   const body = document.createElement("div");
   body.className = "task-body";
 
+  const top = document.createElement("div");
+  top.className = "task-top";
   const titleEl = document.createElement("p");
   titleEl.className = "task-title";
   titleEl.textContent = title;
-
-  const sub = document.createElement("div");
-  sub.className = "task-sub";
   const pill = document.createElement("span");
   pill.className = "pill";
   pill.textContent = "等待中";
+  top.append(titleEl, pill);
+
+  const meta = document.createElement("div");
+  meta.className = "tmeta num";
   const quality = document.createElement("span");
   quality.textContent = modeLabel(mode);
-  sub.append(pill, quality);
+  const sizeEl = document.createElement("span");
+  const speedEl = document.createElement("span");
+  const etaEl = document.createElement("span");
+  meta.append(quality, sizeEl, speedEl, etaEl);
 
   const bar = document.createElement("div");
   bar.className = "task-bar";
@@ -187,19 +171,11 @@ function createTaskRow(taskId, title, thumb, mode) {
   fill.className = "task-bar-fill indeterminate";
   bar.appendChild(fill);
 
-  const stats = document.createElement("div");
-  stats.className = "task-stats num";
-  stats.hidden = true;
-  const sizeEl = document.createElement("span");
-  const speedEl = document.createElement("span");
-  const etaEl = document.createElement("span");
-  stats.append(sizeEl, speedEl, etaEl);
-
   const msg = document.createElement("p");
   msg.className = "task-msg";
   msg.hidden = true;
 
-  body.append(titleEl, sub, bar, stats, msg);
+  body.append(top, meta, bar, msg);
 
   const actions = document.createElement("div");
   actions.className = "task-actions";
@@ -208,8 +184,8 @@ function createTaskRow(taskId, title, thumb, mode) {
   taskList.prepend(li);
 
   return {
-    row: li, pill, fill, stats, sizeEl, speedEl, etaEl, msg, actions,
-    url: "", mode, title, running: false, speed: 0,
+    row: li, pill, fill, meta, sizeEl, speedEl, etaEl, msg, actions,
+    url: "", mode, title, running: false,
   };
 }
 
@@ -218,17 +194,22 @@ function setPill(t, cls, text) {
   t.pill.textContent = text;
 }
 
+function clearProgressMeta(t) {
+  t.sizeEl.textContent = "";
+  t.speedEl.textContent = "";
+  t.etaEl.textContent = "";
+}
+
 function setRowError(t, text) {
   t.row.classList.remove("done");
   t.running = false;
   setPill(t, "err", "失败");
   t.fill.classList.remove("indeterminate");
-  t.stats.hidden = true;
+  clearProgressMeta(t);
   t.msg.hidden = false;
   t.msg.className = "task-msg err";
   t.msg.textContent = text;
   setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
-  updateStatusbar();
 }
 
 function setRowActions(t, list) {
@@ -288,7 +269,7 @@ async function cancelTask(taskId, t) {
 async function retryTask(t) {
   setPill(t, "", "等待中");
   t.msg.hidden = true;
-  t.stats.hidden = true;
+  clearProgressMeta(t);
   t.fill.style.width = "0%";
   t.fill.classList.add("indeterminate");
   setRowActions(t, []);
@@ -313,7 +294,6 @@ async function retryTask(t) {
 
 function listenProgress(taskId, t) {
   t.running = true;
-  updateStatusbar();
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/api/ws/${taskId}`);
 
@@ -323,14 +303,11 @@ function listenProgress(taskId, t) {
       t.fill.classList.remove("indeterminate");
       if (m.percent != null) t.fill.style.width = `${m.percent}%`;
       setPill(t, "run", m.percent != null ? `${m.percent}%` : "下载中");
-      t.stats.hidden = false;
       t.sizeEl.textContent = m.total
         ? `${fmtBytes(m.downloaded)} / ${fmtBytes(m.total)}`
         : `已下载 ${fmtBytes(m.downloaded)}`;
       t.speedEl.textContent = m.speed ? `${fmtBytes(m.speed)}/s` : "";
       t.etaEl.textContent = fmtEta(m.eta);
-      t.speed = m.speed || 0;
-      updateStatusbar();
     } else if (m.type === "status") {
       handleStatus(taskId, t, m);
     }
@@ -346,9 +323,8 @@ function handleStatus(taskId, t, m) {
   if (m.status === "postprocessing") {
     setPill(t, "proc", "合并转码中");
     t.fill.classList.add("indeterminate");
+    t.speedEl.textContent = "";
     t.etaEl.textContent = "";
-    t.speed = 0;
-    updateStatusbar();
   } else if (m.status === "done") {
     const displayName = (m.filename || "").replace(/^[0-9a-f]{8}_/, "");
     t.row.classList.add("done");
@@ -356,7 +332,7 @@ function handleStatus(taskId, t, m) {
     t.fill.classList.remove("indeterminate");
     t.fill.style.width = "100%";
     setPill(t, "done", "完成");
-    t.stats.hidden = true;
+    clearProgressMeta(t);
     t.msg.hidden = true;
     setRowActions(t, [
       {
@@ -366,14 +342,12 @@ function handleStatus(taskId, t, m) {
         download: displayName,
       },
     ]);
-    updateStatusbar();
   } else if (m.status === "cancelled") {
     t.running = false;
     t.fill.classList.remove("indeterminate");
     setPill(t, "", "已取消");
-    t.stats.hidden = true;
+    clearProgressMeta(t);
     setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
-    updateStatusbar();
   } else if (m.status === "error") {
     setRowError(t, m.error || "未知错误");
   }
@@ -430,4 +404,3 @@ document.addEventListener("keydown", (e) => {
 });
 
 updateCount();
-updateStatusbar();
