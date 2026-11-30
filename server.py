@@ -53,6 +53,36 @@ DL_DIR = BASE_DIR / "downloads"
 DL_DIR.mkdir(exist_ok=True)
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
+# 用户配置（代理等），保存在 exe 旁边的 config.json
+CONFIG_PATH = BASE_DIR / "config.json"
+
+
+def load_config() -> dict:
+    import json
+
+    try:
+        return {"proxy": "", **json.loads(CONFIG_PATH.read_text("utf-8"))}
+    except Exception:
+        return {"proxy": ""}
+
+
+CONFIG = load_config()
+
+
+def save_config():
+    import json
+
+    try:
+        CONFIG_PATH.write_text(
+            json.dumps(CONFIG, ensure_ascii=False, indent=2), "utf-8"
+        )
+    except OSError:
+        pass
+
+
+def get_proxy() -> str:
+    return (CONFIG.get("proxy") or "").strip()
+
 MAIN_LOOP: asyncio.AbstractEventLoop | None = None
 TASKS: dict[str, dict] = {}
 
@@ -112,13 +142,19 @@ async def api_info(req: InfoReq):
             "noplaylist": True,
             "skip_download": True,
         }
+        if get_proxy():
+            opts["proxy"] = get_proxy()
         with yt_dlp.YoutubeDL(opts) as ydl:
             return ydl.extract_info(url, download=False)
 
     try:
         info = await asyncio.wait_for(asyncio.to_thread(work), timeout=90)
     except Exception as e:
-        raise HTTPException(400, f"解析失败：{e}")
+        msg = f"解析失败：{e}"
+        # 连接超时且未配置代理时，引导用户去设置代理
+        if not get_proxy() and ("timed out" in msg or "Timeout" in msg):
+            msg += "（连接超时，如访问海外站点，请点右上角「设置」填写代理）"
+        raise HTTPException(400, msg)
 
     heights = sorted(
         {
@@ -150,6 +186,8 @@ def build_opts(task: dict, req: DLReq) -> dict:
         "continuedl": True,
         "progress_hooks": [make_hook(task)],
     }
+    if get_proxy():
+        opts["proxy"] = get_proxy()
     if req.mode == "audio":
         opts["format"] = "bestaudio/best"
         opts["postprocessors"] = [
@@ -281,6 +319,22 @@ async def api_cancel(task_id: str):
 @app.get("/api/status")
 async def api_status():
     return {"ytdlp_version": YTDLP_VERSION, "download_dir": str(DL_DIR)}
+
+
+class ConfigReq(BaseModel):
+    proxy: str = ""
+
+
+@app.get("/api/config")
+async def api_get_config():
+    return {"proxy": get_proxy()}
+
+
+@app.post("/api/config")
+async def api_set_config(req: ConfigReq):
+    CONFIG["proxy"] = req.proxy.strip()
+    save_config()
+    return {"ok": True, "proxy": CONFIG["proxy"]}
 
 
 @app.post("/api/shutdown")

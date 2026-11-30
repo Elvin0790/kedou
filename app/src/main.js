@@ -20,6 +20,11 @@ const quitOverlay = $("quitOverlay");
 const quitText = $("quitText");
 const quitCancel = $("quitCancel");
 const quitConfirm = $("quitConfirm");
+const settingsBtn = $("settingsBtn");
+const settingsOverlay = $("settingsOverlay");
+const proxyInput = $("proxyInput");
+const settingsCancel = $("settingsCancel");
+const settingsSave = $("settingsSave");
 
 let currentInfo = null;   // 当前解析结果
 let selectedMode = "best";
@@ -380,6 +385,36 @@ async function confirmQuit() {
   }
 }
 
+// ---------- 设置（代理） ----------
+
+async function openSettings() {
+  try {
+    const resp = await fetch("/api/config");
+    const data = await resp.json();
+    proxyInput.value = data.proxy || "";
+  } catch { /* 读取失败就留空 */ }
+  settingsOverlay.hidden = false;
+  proxyInput.focus();
+}
+
+async function saveSettings() {
+  settingsSave.disabled = true;
+  try {
+    const resp = await fetch("/api/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ proxy: proxyInput.value.trim() }),
+    });
+    if (!resp.ok) throw new Error("save failed");
+    settingsOverlay.hidden = true;
+    setHint(proxyInput.value.trim() ? "代理已保存，立即生效" : "已保存，使用直连");
+  } catch {
+    setHint("设置保存失败，请重试", true);
+  } finally {
+    settingsSave.disabled = false;
+  }
+}
+
 // ---------- 事件绑定 ----------
 
 parseBtn.addEventListener("click", parseUrl);
@@ -399,8 +434,22 @@ quitConfirm.addEventListener("click", confirmQuit);
 quitOverlay.addEventListener("click", (e) => {
   if (e.target === quitOverlay) quitOverlay.hidden = true;
 });
+settingsBtn.addEventListener("click", openSettings);
+settingsCancel.addEventListener("click", () => {
+  settingsOverlay.hidden = true;
+});
+settingsSave.addEventListener("click", saveSettings);
+settingsOverlay.addEventListener("click", (e) => {
+  if (e.target === settingsOverlay) settingsOverlay.hidden = true;
+});
+proxyInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") saveSettings();
+});
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !quitOverlay.hidden) quitOverlay.hidden = true;
+  if (e.key === "Escape") {
+    if (!quitOverlay.hidden) quitOverlay.hidden = true;
+    if (!settingsOverlay.hidden) settingsOverlay.hidden = true;
+  }
 });
 
 updateCount();

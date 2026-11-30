@@ -32,15 +32,19 @@ button{cursor:pointer;font:inherit;color:inherit}
 button:disabled{cursor:not-allowed;opacity:.4}
 .num{font-variant-numeric:tabular-nums}
 
-/* ---------- 退出（右上角，低调） ---------- */
-.quit-btn{
+/* ---------- 右上角：设置 / 退出（低调） ---------- */
+.top-bar{
   position:fixed;top:18px;right:22px;z-index:5;
+  display:flex;gap:2px;
+}
+.top-btn{
   display:inline-flex;align-items:center;gap:6px;
   background:transparent;border:none;color:var(--ink-3);
   font-size:13px;padding:8px 10px;border-radius:8px;
   transition:color .15s ease-out;
 }
-.quit-btn:hover{color:var(--red)}
+.top-btn:hover{color:var(--ink)}
+.top-btn.danger:hover{color:var(--red)}
 
 /* ---------- 主列 ---------- */
 .col{max-width:660px;margin:0 auto;padding:0 24px}
@@ -227,6 +231,18 @@ footer{
 .modal p{font-size:13.5px;color:var(--ink-2)}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 
+/* ---------- 设置弹窗 ---------- */
+.field{margin-top:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:7px;letter-spacing:.03em}
+.field input{
+  width:100%;border:1px solid var(--hairline);border-radius:10px;
+  padding:9px 13px;font:inherit;font-size:13.5px;
+  background:var(--bg);color:var(--ink);
+  transition:border-color .15s ease-out;
+}
+.field input:focus{outline:none;border-color:var(--accent)}
+.field .tip{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.6}
+
 [hidden]{display:none!important}
 @media (max-width:600px){
   .brand{padding:60px 0 36px}
@@ -236,16 +252,22 @@ footer{
   .task-row{flex-wrap:wrap}
   .task-thumb{width:80px}
   .task-actions{width:100%;justify-content:flex-end}
-  .quit-btn{top:12px;right:12px}
+  .top-bar{top:12px;right:12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<button class="quit-btn" id="quitBtn">
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
-  退出
-</button>
+<div class="top-bar">
+  <button class="top-btn" id="settingsBtn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    设置
+  </button>
+  <button class="top-btn danger" id="quitBtn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+    退出
+  </button>
+</div>
 
 <main class="col">
   <!-- 品牌 -->
@@ -309,6 +331,22 @@ footer{
   </div>
 </div>
 
-<script type="module" src="./src/main.js?v=8"></script>
+<!-- 设置 -->
+<div class="overlay" id="settingsOverlay" hidden>
+  <div class="modal" role="dialog" aria-labelledby="settingsTitle">
+    <h3 id="settingsTitle">设置</h3>
+    <div class="field">
+      <label for="proxyInput">网络代理</label>
+      <input id="proxyInput" type="text" placeholder="http://127.0.0.1:7890" autocomplete="off" spellcheck="false">
+      <p class="tip">访问 YouTube、X 等海外站点时需要填写，端口以你的代理软件为准；留空表示直连。保存后立即生效。</p>
+    </div>
+    <div class="modal-actions">
+      <button class="act" id="settingsCancel">取消</button>
+      <button class="act primary" id="settingsSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js?v=9"></script>
 </body>
 </html>
