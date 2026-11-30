@@ -6,6 +6,11 @@ on:
     tags: ["v*"]
   workflow_dispatch: # 允许在 Actions 页面手动触发
 
+# 同一分支只保留最新一次构建，旧任务自动取消
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     strategy:
@@ -16,7 +21,7 @@ jobs:
             platform: windows
             sep: ";"          # PyInstaller --add-data 分隔符：Windows 用分号
             artifact: 蝌蚪-windows.exe
-          - os: macos-13      # Intel 芯片 Mac
+          - os: macos-15-intel # Intel 芯片 Mac（macos-13 已退役，勿改回）
             platform: macos-intel
             sep: ":"          # macOS / Linux 用冒号
             artifact: 蝌蚪-macos-intel
