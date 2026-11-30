@@ -57,6 +57,7 @@ git push origin v1.0.0
    xattr -d com.apple.quarantine 蝌蚪-macos
    ```
 2. 之后双击运行即可；若被拦截，到「系统设置 → 隐私与安全性」点「仍要打开」。
+3. M 系列芯片的 Mac 首次运行时，系统会提示安装 Rosetta 转译组件，点「安装」即可（一次安装，以后所有同类软件通用）。
 
 **通用**：
 - 下载的文件保存在程序同目录的 `downloads` 文件夹

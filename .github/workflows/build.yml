@@ -36,23 +36,11 @@ jobs:
       - name: 安装依赖
         run: pip install -r requirements.txt
 
-      - name: 检测 Mac 通用包构建条件
-        id: arch
-        shell: bash
-        run: |
-          if python -c "import sysconfig,sys; sys.exit(0 if 'universal2' in sysconfig.get_platform() else 1)"; then
-            echo "flag=--target-arch universal2" >> "$GITHUB_OUTPUT"
-          else
-            echo "flag=" >> "$GITHUB_OUTPUT"
-            echo "::notice::当前 Python 非通用版，Mac 包仅支持 Intel（M 系列可通过 Rosetta 运行）"
-          fi
-
       - name: PyInstaller 打包
         shell: bash
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
           ${WINFLAG}
-          ${{ steps.arch.outputs.flag }}
           --name "蝌蚪"
           --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg
           --add-data "app${{ matrix.sep }}app"
