@@ -15,7 +15,6 @@ const startBtn = $("startBtn");
 const taskList = $("taskList");
 const tasksCount = $("tasksCount");
 const emptyState = $("emptyState");
-const versionBadge = $("versionBadge");
 const quitBtn = $("quitBtn");
 const quitOverlay = $("quitOverlay");
 const quitText = $("quitText");
@@ -153,12 +152,14 @@ function createTaskRow(taskId, title, thumb, mode) {
 
   const sub = document.createElement("div");
   sub.className = "task-sub";
+  const dot = document.createElement("span");
+  dot.className = "dot";
   const badge = document.createElement("span");
   badge.className = "badge";
   badge.textContent = modeLabel(mode);
   const state = document.createElement("span");
   state.textContent = "等待开始…";
-  sub.append(badge, state);
+  sub.append(dot, badge, state);
 
   const bar = document.createElement("div");
   bar.className = "task-bar";
@@ -186,13 +187,14 @@ function createTaskRow(taskId, title, thumb, mode) {
   li.append(img, body, actions);
   taskList.prepend(li);
 
-  return { row: li, badge, state, fill, stats, sizeEl, speedEl, etaEl, msg, actions, url: "", mode, title };
+  return { row: li, badge, dot, state, fill, stats, sizeEl, speedEl, etaEl, msg, actions, url: "", mode, title };
 }
 
 function setRowError(t, text) {
   t.row.classList.remove("done");
   t.badge.className = "badge err";
   t.badge.textContent = "失败";
+  t.dot.className = "dot err";
   t.state.textContent = "";
   t.fill.classList.remove("indeterminate");
   t.stats.hidden = true;
@@ -259,6 +261,7 @@ async function cancelTask(taskId, t) {
 async function retryTask(t) {
   t.badge.className = "badge";
   t.badge.textContent = modeLabel(t.mode);
+  t.dot.className = "dot";
   t.state.textContent = "等待开始…";
   t.msg.hidden = true;
   t.stats.hidden = true;
@@ -294,6 +297,7 @@ function listenProgress(taskId, t) {
     const m = JSON.parse(ev.data);
     if (m.type === "progress") {
       t.fill.classList.remove("indeterminate");
+      t.dot.className = "dot run";
       if (m.percent != null) t.fill.style.width = `${m.percent}%`;
       t.state.textContent = m.percent != null ? `${m.percent}%` : "下载中";
       t.stats.hidden = false;
@@ -321,6 +325,7 @@ function handleStatus(taskId, t, m) {
   } else if (m.status === "done") {
     const displayName = (m.filename || "").replace(/^[0-9a-f]{8}_/, "");
     t.row.classList.add("done");
+    t.dot.className = "dot done";
     t.fill.classList.remove("indeterminate");
     t.fill.style.width = "100%";
     t.badge.className = "badge done";
@@ -338,6 +343,7 @@ function handleStatus(taskId, t, m) {
     ]);
   } else if (m.status === "cancelled") {
     t.fill.classList.remove("indeterminate");
+    t.dot.className = "dot";
     t.state.textContent = "已取消";
     t.stats.hidden = true;
     setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
@@ -377,14 +383,6 @@ async function confirmQuit() {
 
 // ---------- 初始化 ----------
 
-async function loadStatus() {
-  try {
-    const resp = await fetch("/api/status");
-    const data = await resp.json();
-    versionBadge.textContent = `yt-dlp ${data.ytdlp_version}`;
-  } catch { /* 徽章保持默认 */ }
-}
-
 parseBtn.addEventListener("click", parseUrl);
 urlInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") parseUrl();
@@ -405,5 +403,3 @@ quitOverlay.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !quitOverlay.hidden) quitOverlay.hidden = true;
 });
-
-loadStatus();
