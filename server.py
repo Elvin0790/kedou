@@ -58,6 +58,7 @@ CONFIG_PATH = BASE_DIR / "config.json"
 
 
 def load_config() -> dict:
+    """实时读取配置文件（不缓存），保证保存后立即生效、改文件无需重启。"""
     import json
 
     try:
@@ -66,25 +67,28 @@ def load_config() -> dict:
         return {"proxy": ""}
 
 
-CONFIG = load_config()
-
-
-def save_config():
+def save_config(proxy: str):
     import json
 
     try:
         CONFIG_PATH.write_text(
-            json.dumps(CONFIG, ensure_ascii=False, indent=2), "utf-8"
+            json.dumps({"proxy": proxy}, ensure_ascii=False, indent=2), "utf-8"
         )
     except OSError:
         pass
 
 
 def get_proxy() -> str:
-    """代理优先级：用户在设置里填的 > Windows 系统代理（开启时） > 直连。"""
-    manual = (CONFIG.get("proxy") or "").strip()
+    """代理优先级：设置里填的 > 环境变量 > Windows 系统代理（开启时） > 直连。"""
+    manual = (load_config().get("proxy") or "").strip()
     if manual:
         return manual
+    # 命令行用户常设的环境变量，控制台 yt-dlp 能用就是因为它
+    for var in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy",
+                "ALL_PROXY", "all_proxy"):
+        v = (os.environ.get(var) or "").strip()
+        if v:
+            return v
     return detect_system_proxy()
 
 
@@ -363,16 +367,16 @@ class ConfigReq(BaseModel):
 @app.get("/api/config")
 async def api_get_config():
     return {
-        "proxy": (CONFIG.get("proxy") or "").strip(),
+        "proxy": (load_config().get("proxy") or "").strip(),
         "system_proxy": detect_system_proxy(),
     }
 
 
 @app.post("/api/config")
 async def api_set_config(req: ConfigReq):
-    CONFIG["proxy"] = req.proxy.strip()
-    save_config()
-    return {"ok": True, "proxy": CONFIG["proxy"]}
+    proxy = req.proxy.strip()
+    save_config(proxy)
+    return {"ok": True, "proxy": proxy}
 
 
 @app.post("/api/shutdown")
