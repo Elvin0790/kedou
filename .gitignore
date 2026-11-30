@@ -17,3 +17,5 @@ Thumbs.db
 research/
 config.json
 replay_pid*.log
+video_tools.md
+*.spec

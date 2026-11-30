@@ -1,4 +1,4 @@
-"""视频下载器后端：基于 yt-dlp 的本地 Web 服务。
+"""蝌蚪 · 本地视频下载服务。
 
 功能：
 - POST /api/info      解析视频链接，返回标题/封面/时长/可用清晰度
@@ -35,7 +35,7 @@ from pydantic import BaseModel
 
 try:
     from yt_dlp.utils import DownloadCancelled
-except ImportError:  # 旧版本 yt-dlp 没有这个异常
+except ImportError:  # 旧版下载引擎没有这个异常
     class DownloadCancelled(Exception):
         pass
 
@@ -83,7 +83,7 @@ def get_proxy() -> str:
     manual = (load_config().get("proxy") or "").strip()
     if manual:
         return manual
-    # 命令行用户常设的环境变量，控制台 yt-dlp 能用就是因为它
+    # 命令行用户常设的环境变量，终端里直接下载能用就是因为它
     for var in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy",
                 "ALL_PROXY", "all_proxy"):
         v = (os.environ.get(var) or "").strip()
