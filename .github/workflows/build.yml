@@ -15,15 +15,15 @@ jobs:
           - os: windows-latest
             platform: windows
             sep: ";"          # PyInstaller --add-data 分隔符：Windows 用分号
-            artifact: 视频下载器-windows.exe
+            artifact: 拾光-windows.exe
           - os: macos-13      # Intel 芯片 Mac
             platform: macos-intel
             sep: ":"          # macOS / Linux 用冒号
-            artifact: 视频下载器-macos-intel
+            artifact: 拾光-macos-intel
           - os: macos-latest  # Apple Silicon (M 系列) Mac
             platform: macos-arm64
             sep: ":"
-            artifact: 视频下载器-macos-arm64
+            artifact: 拾光-macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
           ${WINFLAG}
-          --name "视频下载器"
+          --name "拾光"
           --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg
           --add-data "app${{ matrix.sep }}app"
           launcher.py
@@ -52,9 +52,9 @@ jobs:
         shell: bash
         run: |
           if [ "${{ matrix.platform }}" = "windows" ]; then
-            mv "dist/视频下载器.exe" "dist/${{ matrix.artifact }}"
+            mv "dist/拾光.exe" "dist/${{ matrix.artifact }}"
           else
-            mv "dist/视频下载器" "dist/${{ matrix.artifact }}"
+            mv "dist/拾光" "dist/${{ matrix.artifact }}"
             chmod +x "dist/${{ matrix.artifact }}"
           fi
 

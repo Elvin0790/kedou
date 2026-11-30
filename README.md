@@ -1,6 +1,6 @@
-# 视频下载器
+# 拾光
 
-基于 yt-dlp 的本地视频下载工具：网页界面 + 本地服务，支持 YouTube、X、Bilibili 等数千个站点。可打包成免安装的单文件程序，对方双击即用，无需安装 Python 等任何环境。
+本地视频下载工具：粘贴链接 · 即刻下载。网页界面 + 本地服务，支持 YouTube、X、Bilibili 等数千个站点。可打包成免安装的单文件程序，对方双击即用，无需安装 Python 等任何环境。
 
 ## 功能
 
@@ -27,14 +27,13 @@ python -m venv .venv
 ## 本地打包
 
 ```bash
-```bash
 # Windows（--add-data 用分号；--noconsole 隐藏控制台窗口）:
-.venv\Scripts\python -m PyInstaller --noconfirm --clean --onefile --noconsole --name "视频下载器" ^
+.venv\Scripts\python -m PyInstaller --noconfirm --clean --onefile --noconsole --name "拾光" ^
   --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg ^
   --add-data "app;app" launcher.py
 
 # macOS（--add-data 用冒号）:
-.venv/bin/python -m PyInstaller --noconfirm --clean --onefile --name "视频下载器" \
+.venv/bin/python -m PyInstaller --noconfirm --clean --onefile --name "拾光" \
   --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg \
   --add-data "app:app" launcher.py
 ```
@@ -45,9 +44,9 @@ python -m venv .venv
 
 推送到 `main` 分支后，Actions 会自动构建三个平台的免安装包，在 Actions 运行记录页的 **Artifacts** 里下载：
 
-- `视频下载器-windows.exe`
-- `视频下载器-macos-intel`（Intel 芯片 Mac）
-- `视频下载器-macos-arm64`（M 系列芯片 Mac）
+- `拾光-windows.exe`
+- `拾光-macos-intel`（Intel 芯片 Mac）
+- `拾光-macos-arm64`（M 系列芯片 Mac）
 
 打一个 tag 会自动生成正式 Release 下载页：
 
@@ -58,13 +57,13 @@ git push origin v1.0.0
 
 ## 分发给他人时的说明
 
-**Windows**：双击 exe → 若提示"Windows 已保护你的电脑"，点「更多信息 → 仍要运行」→ 浏览器会自动打开下载器界面。程序没有控制台窗口，**点界面右上角的「退出程序」按钮即可关闭**。
+**Windows**：双击 exe → 若提示"Windows 已保护你的电脑"，点「更多信息 → 仍要运行」→ 浏览器会自动打开下载器界面。程序没有控制台窗口，**点界面右上角的「退出」按钮即可关闭**。
 
 **macOS**：
 1. 下载后在「终端」里执行一次（解除下载隔离属性）：
    ```bash
-   chmod +x 视频下载器-macos-arm64
-   xattr -d com.apple.quarantine 视频下载器-macos-arm64
+   chmod +x 拾光-macos-arm64
+   xattr -d com.apple.quarantine 拾光-macos-arm64
    ```
 2. 之后双击运行即可；若被拦截，到「系统设置 → 隐私与安全性」点「仍要打开」。
 
