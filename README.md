@@ -27,18 +27,10 @@ python -m venv .venv
 ## 本地打包
 
 ```bash
-# Windows（--add-data 用分号；--noconsole 隐藏控制台窗口）:
-.venv\Scripts\python -m PyInstaller --noconfirm --clean --onefile --noconsole --name "蝌蚪" ^
-  --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg ^
-  --add-data "app;app" launcher.py
-
-# macOS（--add-data 用冒号）:
-.venv/bin/python -m PyInstaller --noconfirm --clean --onefile --name "蝌蚪" \
-  --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg \
-  --add-data "app:app" launcher.py
+python build.py
 ```
 
-产物在 `dist/` 目录。
+产物在 `dist/` 目录，Windows / macOS / Linux 通用。
 
 ## GitHub Actions 自动构建
 
