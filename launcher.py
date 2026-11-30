@@ -1,10 +1,18 @@
 """免安装 exe 的启动入口：启动本地服务并自动打开浏览器。"""
 
+import os
 import socket
+import sys
 import threading
 import webbrowser
 
 import uvicorn
+
+# 无控制台（--noconsole）打包时 sys.stdout 可能为 None，避免 print 崩溃
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w", encoding="utf-8")
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 from server import app
 

@@ -39,10 +39,14 @@ jobs:
         shell: bash
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
+          ${WINFLAG}
           --name "视频下载器"
           --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg
           --add-data "app${{ matrix.sep }}app"
           launcher.py
+        env:
+          # Windows 不显示控制台黑窗口；macOS 保留 Terminal 输出便于排障
+          WINFLAG: ${{ matrix.platform == 'windows' && '--noconsole' || '' }}
 
       - name: 整理产物文件名
         shell: bash

@@ -6,211 +6,289 @@
 <title>视频下载器</title>
 <style>
 :root{
-  --p-accent: oklch(0.60 0.20 25);
-  --p-accent-hover: oklch(0.54 0.20 25);
-  --surface: oklch(0.975 0.005 80);
-  --surface-card: oklch(0.995 0.003 80);
-  --surface-sunken: oklch(0.945 0.006 80);
-  --border: oklch(0.90 0.008 80);
-  --text: oklch(0.25 0.015 60);
-  --text-2: oklch(0.47 0.015 60);
-  --ok: oklch(0.62 0.15 155);
-  --err: oklch(0.58 0.20 25);
-  --radius: 12px;
+  --bg: oklch(0.185 0.014 265);
+  --bg-raise: oklch(0.225 0.016 265);
+  --bg-card: oklch(0.24 0.016 265);
+  --bg-hover: oklch(0.28 0.018 265);
+  --line: oklch(0.32 0.016 265);
+  --text: oklch(0.93 0.008 265);
+  --text-2: oklch(0.68 0.012 265);
+  --text-3: oklch(0.55 0.012 265);
+  --accent: oklch(0.68 0.19 30);
+  --accent-hover: oklch(0.73 0.18 30);
+  --accent-soft: oklch(0.68 0.19 30 / 0.14);
+  --ok: oklch(0.72 0.15 160);
+  --err: oklch(0.66 0.19 25);
+  --radius: 14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  font:16px/1.7 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",ui-sans-serif,system-ui,sans-serif;
-  color:var(--text);background:var(--surface);-webkit-font-smoothing:antialiased;
-  min-height:100dvh;
+  font:15px/1.65 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",ui-sans-serif,system-ui,sans-serif;
+  color:var(--text);background:var(--bg);
+  -webkit-font-smoothing:antialiased;min-height:100dvh;
 }
-:focus-visible{outline:2px solid var(--p-accent);outline-offset:2px}
-button{cursor:pointer;font:inherit}
-button:disabled{cursor:not-allowed;opacity:.55}
-.mono{font-variant-numeric:tabular-nums;font-family:ui-monospace,"SF Mono",Consolas,monospace}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;font:inherit;color:inherit}
+button:disabled{cursor:not-allowed;opacity:.45}
+.num{font-variant-numeric:tabular-nums}
 
-header{
-  max-width:720px;margin:0 auto;padding:48px 20px 8px;
+/* ---------- 顶栏 ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;border-bottom:1px solid var(--line);
+  background:var(--bg-raise);
 }
-.brand{display:flex;align-items:center;gap:12px}
-.brand svg{width:34px;height:34px;flex:none}
-h1{font-size:26px;line-height:1.2;letter-spacing:.01em}
-.subtitle{color:var(--text-2);font-size:14px;margin-top:6px}
-
-main{max-width:720px;margin:0 auto;padding:20px 20px 64px;display:flex;flex-direction:column;gap:16px}
-
-.card{
-  background:var(--surface-card);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:20px;
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:.02em}
+.brand svg{width:26px;height:26px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.version{
+  font-size:12px;color:var(--text-3);
+  border:1px solid var(--line);border-radius:999px;padding:3px 10px;
 }
-
-/* 输入区 */
-.input-row{display:flex;gap:10px}
-#urlInput{
-  flex:1;min-width:0;font:inherit;font-size:15px;
-  padding:12px 14px;border:1px solid var(--border);border-radius:10px;
-  background:var(--surface);color:var(--text);
-  transition:border-color .15s ease-out;
-}
-#urlInput:focus{outline:none;border-color:var(--p-accent)}
-#urlInput::placeholder{color:var(--text-2)}
-.btn{
-  border:none;border-radius:10px;padding:12px 22px;
-  background:var(--p-accent);color:oklch(0.99 0.005 80);
-  font-size:15px;font-weight:600;white-space:nowrap;
-  transition:background .15s ease-out,transform .1s ease-out;
-}
-.btn:hover:not(:disabled){background:var(--p-accent-hover)}
-.btn:active:not(:disabled){transform:scale(.97)}
-.btn-ghost{
-  background:transparent;color:var(--text-2);
-  border:1px solid var(--border);
-}
-.btn-ghost:hover:not(:disabled){background:var(--surface-sunken);color:var(--text)}
-.hint{font-size:13px;color:var(--text-2);margin-top:10px}
-.hint.error{color:var(--err)}
-
-/* 视频信息卡 */
-.info-card{display:flex;gap:16px}
-.thumb{
-  width:168px;aspect-ratio:16/9;flex:none;border-radius:8px;
-  object-fit:cover;background:var(--surface-sunken);
-}
-.info-body{min-width:0;flex:1}
-.info-title{font-size:16px;font-weight:600;line-height:1.4;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.info-meta{font-size:13px;color:var(--text-2);margin-top:6px}
-.section-label{font-size:13px;font-weight:600;color:var(--text-2);margin:16px 0 8px}
-
-/* 清晰度选择 */
-.quality-grid{display:flex;flex-wrap:wrap;gap:8px}
-.chip{
-  border:1px solid var(--border);border-radius:999px;
-  padding:7px 16px;font-size:14px;background:var(--surface);
-  color:var(--text);transition:all .15s ease-out;
-}
-.chip:hover{border-color:var(--p-accent);color:var(--p-accent)}
-.chip.active{background:var(--p-accent);border-color:var(--p-accent);color:oklch(0.99 0.005 80)}
-.download-row{margin-top:18px;display:flex;justify-content:flex-end}
-
-/* 进度卡 */
-.progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.progress-title{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.progress-pct{font-size:22px;font-weight:700;color:var(--p-accent)}
-.bar{
-  height:8px;border-radius:999px;background:var(--surface-sunken);
-  margin:14px 0 10px;overflow:hidden;
-}
-.bar-fill{
-  height:100%;width:0%;border-radius:999px;background:var(--p-accent);
-  transition:width .25s ease-out;
-}
-.bar-fill.indeterminate{width:35%;animation:slide 1.2s ease-in-out infinite}
-@keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
-.progress-stats{display:flex;gap:18px;font-size:13px;color:var(--text-2);flex-wrap:wrap}
-.progress-actions{margin-top:16px;display:flex;gap:10px;justify-content:flex-end;align-items:center}
-.status-line{font-size:14px;margin-top:4px}
-.status-line.ok{color:var(--ok);font-weight:600}
-.status-line.err{color:var(--err)}
-.file-link{
+.quit-btn{
   display:inline-flex;align-items:center;gap:6px;
-  font-size:14px;font-weight:600;color:var(--p-accent);text-decoration:none;
-  padding:10px 18px;border:1px solid var(--p-accent);border-radius:10px;
+  background:transparent;border:1px solid var(--line);border-radius:9px;
+  color:var(--text-2);font-size:13px;padding:6px 12px;
   transition:all .15s ease-out;
 }
-.file-link:hover{background:var(--p-accent);color:oklch(0.99 0.005 80)}
+.quit-btn:hover{border-color:var(--err);color:var(--err)}
 
-/* 历史记录 */
-.history-title{font-size:15px;font-weight:600}
-.history-list{list-style:none;margin-top:10px;display:flex;flex-direction:column}
-.history-item{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:10px 2px;border-top:1px solid var(--border);font-size:14px;
+main{max-width:840px;margin:0 auto;padding:24px 20px 56px;display:flex;flex-direction:column;gap:18px}
+
+/* ---------- 添加下载 ---------- */
+.add-card{
+  background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;display:flex;gap:10px;
 }
-.history-item .h-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history-item .h-meta{flex:none;font-size:12px;color:var(--text-2)}
-.history-empty{font-size:13px;color:var(--text-2);padding:12px 2px}
+#urlInput{
+  flex:1;min-width:0;font:inherit;font-size:14px;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:11px 14px;transition:border-color .15s ease-out;
+}
+#urlInput:focus{outline:none;border-color:var(--accent)}
+#urlInput::placeholder{color:var(--text-3)}
+.btn{
+  border:none;border-radius:10px;padding:11px 22px;
+  background:var(--accent);color:oklch(0.99 0.005 60);
+  font-size:14px;font-weight:600;white-space:nowrap;
+  transition:background .15s ease-out,transform .1s ease-out;
+}
+.btn:hover:not(:disabled){background:var(--accent-hover)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.hint{font-size:12.5px;color:var(--text-3);margin-top:8px;padding:0 4px}
+.hint.error{color:var(--err)}
+
+/* ---------- 解析结果面板 ---------- */
+.parse-panel{
+  background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;position:relative;
+}
+.parse-close{
+  position:absolute;top:12px;right:12px;
+  width:30px;height:30px;border-radius:8px;border:none;background:transparent;
+  color:var(--text-3);font-size:16px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s ease-out;
+}
+.parse-close:hover{background:var(--bg-hover);color:var(--text)}
+.parse-main{display:flex;gap:16px}
+.parse-thumb{
+  width:176px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;
+  background:var(--bg);flex:none;
+}
+.parse-info{min-width:0;flex:1}
+.parse-title{font-size:15.5px;font-weight:600;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.parse-meta{font-size:12.5px;color:var(--text-2);margin-top:6px}
+.q-label{font-size:12.5px;font-weight:600;color:var(--text-3);margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--line);border-radius:999px;background:var(--bg);
+  color:var(--text-2);font-size:13px;padding:6px 15px;
+  transition:all .15s ease-out;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.parse-actions{margin-top:16px;display:flex;justify-content:flex-end}
+
+/* ---------- 任务列表 ---------- */
+.tasks-head{
+  display:flex;align-items:baseline;gap:10px;padding:0 4px;
+}
+.tasks-head h2{font-size:15px;font-weight:600}
+.tasks-count{font-size:12.5px;color:var(--text-3)}
+.task-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.task-row{
+  display:flex;gap:14px;align-items:center;
+  background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;
+  animation:rowIn .25s ease-out;
+}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.task-thumb{
+  width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;
+  background:var(--bg);flex:none;
+}
+.task-body{flex:1;min-width:0}
+.task-title{
+  font-size:14px;font-weight:600;line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.task-sub{
+  display:flex;align-items:center;gap:10px;margin-top:3px;
+  font-size:12px;color:var(--text-3);flex-wrap:wrap;
+}
+.badge{
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;
+  background:var(--bg-hover);color:var(--text-2);flex:none;
+}
+.badge.done{background:oklch(0.72 0.15 160 / 0.15);color:var(--ok)}
+.badge.err{background:oklch(0.66 0.19 25 / 0.15);color:var(--err)}
+.task-bar{
+  height:5px;border-radius:999px;background:var(--bg);
+  margin-top:9px;overflow:hidden;
+}
+.task-bar-fill{
+  height:100%;width:0%;border-radius:999px;background:var(--accent);
+  transition:width .25s ease-out;
+}
+.task-row.done .task-bar-fill{background:var(--ok)}
+.task-bar-fill.indeterminate{width:30%;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
+.task-stats{
+  display:flex;gap:14px;margin-top:6px;
+  font-size:12px;color:var(--text-2);flex-wrap:wrap;
+}
+.task-msg{font-size:12px;margin-top:6px;color:var(--text-2)}
+.task-msg.err{color:var(--err)}
+.task-actions{
+  display:flex;flex-direction:column;gap:8px;flex:none;align-items:stretch;
+}
+.act{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  font-size:12.5px;font-weight:600;border-radius:8px;padding:7px 13px;
+  border:1px solid var(--line);background:transparent;color:var(--text-2);
+  text-decoration:none;white-space:nowrap;
+  transition:all .15s ease-out;
+}
+.act:hover{border-color:var(--accent);color:var(--accent)}
+.act.primary{background:var(--accent);border-color:var(--accent);color:oklch(0.99 0.005 60)}
+.act.primary:hover{background:var(--accent-hover);color:oklch(0.99 0.005 60)}
+.act.danger:hover{border-color:var(--err);color:var(--err)}
+
+/* ---------- 空状态 ---------- */
+.empty{
+  border:1.5px dashed var(--line);border-radius:var(--radius);
+  padding:44px 20px;text-align:center;color:var(--text-3);
+}
+.empty svg{width:40px;height:40px;margin-bottom:10px;opacity:.6}
+.empty p{font-size:13.5px}
+
+/* ---------- 退出确认弹窗 ---------- */
+.overlay{
+  position:fixed;inset:0;background:oklch(0.1 0.01 265 / 0.6);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  z-index:10;
+}
+.modal{
+  background:var(--bg-raise);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;max-width:360px;width:100%;
+}
+.modal h3{font-size:15.5px;margin-bottom:8px}
+.modal p{font-size:13.5px;color:var(--text-2)}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+
+footer{
+  text-align:center;font-size:12px;color:var(--text-3);padding:0 20px 32px;
+}
 
 [hidden]{display:none!important}
-@media (max-width:560px){
-  .info-card{flex-direction:column}
-  .thumb{width:100%}
-  header{padding-top:32px}
+@media (max-width:600px){
+  .parse-main{flex-direction:column}
+  .parse-thumb{width:100%}
+  .task-row{flex-wrap:wrap}
+  .task-thumb{width:88px}
+  .task-actions{flex-direction:row;width:100%;justify-content:flex-end}
+  .topbar{padding:12px 16px}
+  .version{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
+<header class="topbar">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="2" y="4" width="20" height="14" rx="3" fill="oklch(0.60 0.20 25)"/>
-      <path d="M10 8.5v5l4.5-2.5L10 8.5z" fill="oklch(0.99 0.005 80)"/>
-      <path d="M12 21v0" stroke="oklch(0.60 0.20 25)" stroke-width="0"/>
-      <path d="M8.5 21h7" stroke="oklch(0.60 0.20 25)" stroke-width="2" stroke-linecap="round"/>
+      <rect x="2" y="3" width="20" height="15" rx="3.5" fill="oklch(0.68 0.19 30)"/>
+      <path d="M10 8v5.5L14.8 10.7 10 8z" fill="oklch(0.99 0.005 60)"/>
+      <path d="M12 21.2h0M8 21.2h8" stroke="oklch(0.68 0.19 30)" stroke-width="1.8" stroke-linecap="round"/>
     </svg>
-    <h1>视频下载器</h1>
+    视频下载器
   </div>
-  <p class="subtitle">基于 yt-dlp · 支持 YouTube、X、Bilibili 等数千个站点</p>
+  <div class="top-actions">
+    <span class="version" id="versionBadge">yt-dlp</span>
+    <button class="quit-btn" id="quitBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+      退出程序
+    </button>
+  </div>
 </header>
 
 <main>
-  <!-- 链接输入 -->
-  <section class="card">
-    <div class="input-row">
-      <input id="urlInput" type="url" placeholder="粘贴视频链接，例如 https://www.bilibili.com/video/BV…" autocomplete="off">
-      <button class="btn" id="parseBtn">解析</button>
+  <!-- 添加下载 -->
+  <section>
+    <div class="add-card">
+      <input id="urlInput" type="url" placeholder="粘贴视频链接，支持 YouTube、X、Bilibili 等数千个站点" autocomplete="off">
+      <button class="btn" id="parseBtn">解析链接</button>
     </div>
-    <p class="hint" id="parseHint">粘贴链接后点击解析，即可选择画质下载</p>
+    <p class="hint" id="parseHint">粘贴链接后自动解析，选择画质即可开始下载</p>
   </section>
 
-  <!-- 视频信息 + 清晰度 -->
-  <section class="card" id="infoCard" hidden>
-    <div class="info-card">
-      <img class="thumb" id="thumb" alt="视频封面">
-      <div class="info-body">
-        <p class="info-title" id="infoTitle"></p>
-        <p class="info-meta" id="infoMeta"></p>
+  <!-- 解析结果 -->
+  <section class="parse-panel" id="parsePanel" hidden>
+    <button class="parse-close" id="parseClose" aria-label="关闭">✕</button>
+    <div class="parse-main">
+      <img class="parse-thumb" id="parseThumb" alt="视频封面" referrerpolicy="no-referrer">
+      <div class="parse-info">
+        <p class="parse-title" id="parseTitle"></p>
+        <p class="parse-meta" id="parseMeta"></p>
+        <p class="q-label">选择清晰度</p>
+        <div class="chips" id="qualityChips"></div>
+        <div class="parse-actions">
+          <button class="btn" id="startBtn">开始下载</button>
+        </div>
       </div>
     </div>
-    <p class="section-label">选择清晰度</p>
-    <div class="quality-grid" id="qualityGrid"></div>
-    <div class="download-row">
-      <button class="btn" id="downloadBtn">开始下载</button>
-    </div>
   </section>
 
-  <!-- 下载进度 -->
-  <section class="card" id="progressCard" hidden>
-    <div class="progress-head">
-      <p class="progress-title" id="progressTitle"></p>
-      <p class="progress-pct mono" id="progressPct">0%</p>
+  <!-- 任务列表 -->
+  <section>
+    <div class="tasks-head">
+      <h2>下载任务</h2>
+      <span class="tasks-count" id="tasksCount"></span>
     </div>
-    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-    <div class="progress-stats mono">
-      <span id="statSize">—</span>
-      <span id="statSpeed"></span>
-      <span id="statEta"></span>
+    <ul class="task-list" id="taskList"></ul>
+    <div class="empty" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <p>暂无下载任务<br>在上方粘贴视频链接开始第一个下载</p>
     </div>
-    <p class="status-line" id="statusLine"></p>
-    <div class="progress-actions">
-      <a class="file-link" id="fileLink" hidden download>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
-        保存到电脑
-      </a>
-      <button class="btn btn-ghost" id="cancelBtn">取消下载</button>
-    </div>
-  </section>
-
-  <!-- 历史记录 -->
-  <section class="card" id="historyCard" hidden>
-    <p class="history-title">本次下载记录</p>
-    <ul class="history-list" id="historyList"></ul>
   </section>
 </main>
 
-<script type="module" src="./src/main.js?v=2"></script>
+<footer>本工具基于开源项目 yt-dlp · 视频保存在程序目录的 downloads 文件夹</footer>
+
+<!-- 退出确认 -->
+<div class="overlay" id="quitOverlay" hidden>
+  <div class="modal" role="dialog" aria-labelledby="quitTitle">
+    <h3 id="quitTitle">退出视频下载器？</h3>
+    <p id="quitText">进行中的下载任务将被中断。</p>
+    <div class="modal-actions">
+      <button class="act" id="quitCancel">取消</button>
+      <button class="act primary" id="quitConfirm">退出</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js?v=4"></script>
 </body>
 </html>

@@ -1,32 +1,30 @@
-// 视频下载器前端逻辑
+// 视频下载器前端逻辑（下载管理器风格）
 
 const $ = (id) => document.getElementById(id);
 
 const urlInput = $("urlInput");
 const parseBtn = $("parseBtn");
 const parseHint = $("parseHint");
-const infoCard = $("infoCard");
-const thumb = $("thumb");
-const infoTitle = $("infoTitle");
-const infoMeta = $("infoMeta");
-const qualityGrid = $("qualityGrid");
-const downloadBtn = $("downloadBtn");
-const progressCard = $("progressCard");
-const progressTitle = $("progressTitle");
-const progressPct = $("progressPct");
-const barFill = $("barFill");
-const statSize = $("statSize");
-const statSpeed = $("statSpeed");
-const statEta = $("statEta");
-const statusLine = $("statusLine");
-const fileLink = $("fileLink");
-const cancelBtn = $("cancelBtn");
-const historyCard = $("historyCard");
-const historyList = $("historyList");
+const parsePanel = $("parsePanel");
+const parseClose = $("parseClose");
+const parseThumb = $("parseThumb");
+const parseTitle = $("parseTitle");
+const parseMeta = $("parseMeta");
+const qualityChips = $("qualityChips");
+const startBtn = $("startBtn");
+const taskList = $("taskList");
+const tasksCount = $("tasksCount");
+const emptyState = $("emptyState");
+const versionBadge = $("versionBadge");
+const quitBtn = $("quitBtn");
+const quitOverlay = $("quitOverlay");
+const quitText = $("quitText");
+const quitCancel = $("quitCancel");
+const quitConfirm = $("quitConfirm");
 
-let currentInfo = null;   // 解析得到的视频信息
+let currentInfo = null;   // 当前解析结果
 let selectedMode = "best";
-let activeTaskId = null;
+const tasks = new Map();  // taskId -> { row, url, mode, modeLabel, title }
 
 // ---------- 工具 ----------
 
@@ -36,10 +34,6 @@ function fmtBytes(n) {
   let i = 0;
   while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
   return `${n.toFixed(n >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
-}
-
-function fmtSpeed(n) {
-  return n ? `${fmtBytes(n)}/s` : "";
 }
 
 function fmtEta(s) {
@@ -54,19 +48,16 @@ function setHint(msg, isError = false) {
   parseHint.classList.toggle("error", isError);
 }
 
-function addHistory(name, modeLabel) {
-  historyCard.hidden = false;
-  const li = document.createElement("li");
-  li.className = "history-item";
-  const span = document.createElement("span");
-  span.className = "h-name";
-  span.textContent = name;
-  const meta = document.createElement("span");
-  meta.className = "h-meta";
-  const time = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
-  meta.textContent = `${modeLabel} · ${time}`;
-  li.append(span, meta);
-  historyList.prepend(li);
+function modeLabel(mode) {
+  if (mode === "best") return "最佳画质";
+  if (mode === "audio") return "音频 MP3";
+  return Number(mode) >= 2160 ? "4K" : `${mode}P`;
+}
+
+function updateCount() {
+  const n = tasks.size;
+  tasksCount.textContent = n > 0 ? `${n} 个任务` : "";
+  emptyState.hidden = n > 0;
 }
 
 // ---------- 解析 ----------
@@ -81,7 +72,7 @@ async function parseUrl() {
   parseBtn.disabled = true;
   parseBtn.textContent = "解析中…";
   setHint("正在解析视频信息，请稍候…");
-  infoCard.hidden = true;
+  parsePanel.hidden = true;
   try {
     const resp = await fetch("/api/info", {
       method: "POST",
@@ -91,29 +82,29 @@ async function parseUrl() {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || "解析失败");
     currentInfo = data;
-    renderInfo(data);
+    renderParsePanel(data);
     setHint("解析成功，选择清晰度后开始下载");
   } catch (e) {
     setHint(e.message || "解析失败，请检查链接是否有效", true);
   } finally {
     parseBtn.disabled = false;
-    parseBtn.textContent = "解析";
+    parseBtn.textContent = "解析链接";
   }
 }
 
-function renderInfo(info) {
-  infoTitle.textContent = info.title;
-  const meta = [info.site, info.uploader, info.duration].filter(Boolean);
-  infoMeta.textContent = meta.join(" · ");
+function renderParsePanel(info) {
+  parseTitle.textContent = info.title;
+  parseMeta.textContent = [info.site, info.uploader, info.duration]
+    .filter(Boolean)
+    .join(" · ");
   if (info.thumbnail) {
-    thumb.src = info.thumbnail;
-    thumb.hidden = false;
+    parseThumb.src = info.thumbnail;
+    parseThumb.hidden = false;
   } else {
-    thumb.hidden = true;
+    parseThumb.hidden = true;
   }
 
-  // 清晰度选项
-  qualityGrid.innerHTML = "";
+  qualityChips.innerHTML = "";
   const options = [{ mode: "best", label: "最佳画质" }];
   const heights = info.heights || [];
   for (const std of [2160, 1440, 1080, 720, 480, 360]) {
@@ -123,6 +114,7 @@ function renderInfo(info) {
   }
   options.push({ mode: "audio", label: "仅音频 MP3" });
 
+  if (!options.some((o) => o.mode === selectedMode)) selectedMode = "best";
   for (const opt of options) {
     const chip = document.createElement("button");
     chip.className = "chip" + (opt.mode === selectedMode ? " active" : "");
@@ -130,143 +122,288 @@ function renderInfo(info) {
     chip.dataset.mode = opt.mode;
     chip.addEventListener("click", () => {
       selectedMode = opt.mode;
-      qualityGrid.querySelectorAll(".chip").forEach((c) =>
+      qualityChips.querySelectorAll(".chip").forEach((c) =>
         c.classList.toggle("active", c.dataset.mode === opt.mode)
       );
     });
-    qualityGrid.appendChild(chip);
+    qualityChips.appendChild(chip);
   }
-  infoCard.hidden = false;
+  parsePanel.hidden = false;
 }
 
-// ---------- 下载 ----------
+// ---------- 下载任务 ----------
 
-function modeLabel() {
-  const chip = qualityGrid.querySelector(`.chip[data-mode="${selectedMode}"]`);
-  return chip ? chip.textContent : selectedMode;
+function createTaskRow(taskId, title, thumb, mode) {
+  const li = document.createElement("li");
+  li.className = "task-row";
+
+  const img = document.createElement("img");
+  img.className = "task-thumb";
+  img.alt = "";
+  img.referrerPolicy = "no-referrer";
+  if (thumb) img.src = thumb;
+  else img.hidden = true;
+
+  const body = document.createElement("div");
+  body.className = "task-body";
+
+  const titleEl = document.createElement("p");
+  titleEl.className = "task-title";
+  titleEl.textContent = title;
+
+  const sub = document.createElement("div");
+  sub.className = "task-sub";
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.textContent = modeLabel(mode);
+  const state = document.createElement("span");
+  state.textContent = "等待开始…";
+  sub.append(badge, state);
+
+  const bar = document.createElement("div");
+  bar.className = "task-bar";
+  const fill = document.createElement("div");
+  fill.className = "task-bar-fill indeterminate";
+  bar.appendChild(fill);
+
+  const stats = document.createElement("div");
+  stats.className = "task-stats num";
+  stats.hidden = true;
+  const sizeEl = document.createElement("span");
+  const speedEl = document.createElement("span");
+  const etaEl = document.createElement("span");
+  stats.append(sizeEl, speedEl, etaEl);
+
+  const msg = document.createElement("p");
+  msg.className = "task-msg";
+  msg.hidden = true;
+
+  body.append(titleEl, sub, bar, stats, msg);
+
+  const actions = document.createElement("div");
+  actions.className = "task-actions";
+
+  li.append(img, body, actions);
+  taskList.prepend(li);
+
+  return { row: li, badge, state, fill, stats, sizeEl, speedEl, etaEl, msg, actions, url: "", mode, title };
+}
+
+function setRowError(t, text) {
+  t.row.classList.remove("done");
+  t.badge.className = "badge err";
+  t.badge.textContent = "失败";
+  t.state.textContent = "";
+  t.fill.classList.remove("indeterminate");
+  t.stats.hidden = true;
+  t.msg.hidden = false;
+  t.msg.className = "task-msg err";
+  t.msg.textContent = text;
+  setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
+}
+
+function setRowActions(t, list) {
+  t.actions.innerHTML = "";
+  for (const { label, cls, fn, href, download } of list) {
+    let el;
+    if (href) {
+      el = document.createElement("a");
+      el.href = href;
+      if (download) el.download = download;
+    } else {
+      el = document.createElement("button");
+      el.addEventListener("click", fn);
+    }
+    el.className = `act ${cls || ""}`.trim();
+    el.textContent = label;
+    t.actions.appendChild(el);
+  }
 }
 
 async function startDownload() {
   if (!currentInfo) return;
-  downloadBtn.disabled = true;
+  const info = currentInfo;
+  startBtn.disabled = true;
   try {
     const resp = await fetch("/api/download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: currentInfo.webpage_url, mode: selectedMode }),
+      body: JSON.stringify({ url: info.webpage_url, mode: selectedMode }),
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || "启动下载失败");
-    activeTaskId = data.task_id;
-    showProgressCard();
-    listenProgress(data.task_id);
+
+    const t = createTaskRow(data.task_id, info.title, info.thumbnail, selectedMode);
+    t.url = info.webpage_url;
+    tasks.set(data.task_id, t);
+    updateCount();
+    setRowActions(t, [
+      { label: "取消", cls: "danger", fn: () => cancelTask(data.task_id, t) },
+    ]);
+    parsePanel.hidden = true;
+    listenProgress(data.task_id, t);
   } catch (e) {
     setHint(e.message, true);
   } finally {
-    downloadBtn.disabled = false;
+    startBtn.disabled = false;
   }
 }
 
-function showProgressCard() {
-  progressTitle.textContent = currentInfo.title;
-  progressPct.textContent = "—";
-  barFill.style.width = "0%";
-  barFill.classList.add("indeterminate");
-  statSize.textContent = "连接中…";
-  statSpeed.textContent = "";
-  statEta.textContent = "";
-  statusLine.textContent = "";
-  statusLine.className = "status-line";
-  fileLink.hidden = true;
-  cancelBtn.hidden = false;
-  cancelBtn.disabled = false;
-  progressCard.hidden = false;
-  progressCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+async function cancelTask(taskId, t) {
+  try {
+    await fetch(`/api/cancel/${taskId}`, { method: "POST" });
+    t.state.textContent = "正在取消…";
+  } catch { /* 忽略，WS 会推送最终状态 */ }
 }
 
-function listenProgress(taskId) {
+async function retryTask(t) {
+  t.badge.className = "badge";
+  t.badge.textContent = modeLabel(t.mode);
+  t.state.textContent = "等待开始…";
+  t.msg.hidden = true;
+  t.stats.hidden = true;
+  t.fill.style.width = "0%";
+  t.fill.classList.add("indeterminate");
+  setRowActions(t, []);
+  try {
+    const resp = await fetch("/api/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: t.url, mode: t.mode }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || "启动下载失败");
+    tasks.delete(t.oldId);
+    tasks.set(data.task_id, t);
+    t.row.dataset.taskId = data.task_id;
+    setRowActions(t, [
+      { label: "取消", cls: "danger", fn: () => cancelTask(data.task_id, t) },
+    ]);
+    listenProgress(data.task_id, t);
+  } catch (e) {
+    setRowError(t, e.message);
+  }
+}
+
+function listenProgress(taskId, t) {
+  t.row.dataset.taskId = taskId;
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/api/ws/${taskId}`);
 
   ws.onmessage = (ev) => {
-    const msg = JSON.parse(ev.data);
-    if (msg.type === "progress") {
-      barFill.classList.remove("indeterminate");
-      if (msg.percent != null) {
-        barFill.style.width = `${msg.percent}%`;
-        progressPct.textContent = `${msg.percent}%`;
-      }
-      statSize.textContent = msg.total
-        ? `${fmtBytes(msg.downloaded)} / ${fmtBytes(msg.total)}`
-        : `已下载 ${fmtBytes(msg.downloaded)}`;
-      statSpeed.textContent = fmtSpeed(msg.speed);
-      statEta.textContent = fmtEta(msg.eta);
-    } else if (msg.type === "status") {
-      handleStatus(taskId, msg);
+    const m = JSON.parse(ev.data);
+    if (m.type === "progress") {
+      t.fill.classList.remove("indeterminate");
+      if (m.percent != null) t.fill.style.width = `${m.percent}%`;
+      t.state.textContent = m.percent != null ? `${m.percent}%` : "下载中";
+      t.stats.hidden = false;
+      t.sizeEl.textContent = m.total
+        ? `${fmtBytes(m.downloaded)} / ${fmtBytes(m.total)}`
+        : `已下载 ${fmtBytes(m.downloaded)}`;
+      t.speedEl.textContent = m.speed ? `${fmtBytes(m.speed)}/s` : "";
+      t.etaEl.textContent = fmtEta(m.eta);
+    } else if (m.type === "status") {
+      handleStatus(taskId, t, m);
     }
   };
   ws.onerror = () => {
-    if (statusLine.textContent === "") {
-      statusLine.textContent = "连接中断，请刷新页面查看状态";
-      statusLine.className = "status-line err";
+    if (!t.row.classList.contains("done")) {
+      setRowError(t, "连接中断，请刷新页面或重试");
     }
   };
 }
 
-function handleStatus(taskId, msg) {
-  if (msg.status === "postprocessing") {
-    statusLine.textContent = "下载完成，正在合并 / 转码…";
-    barFill.classList.add("indeterminate");
-    statEta.textContent = "";
-  } else if (msg.status === "done") {
-    const displayName = (msg.filename || "").replace(/^[0-9a-f]{8}_/, "");
-    barFill.classList.remove("indeterminate");
-    barFill.style.width = "100%";
-    progressPct.textContent = "100%";
-    statEta.textContent = "";
-    statSpeed.textContent = "";
-    statusLine.textContent = `完成：${displayName}`;
-    statusLine.className = "status-line ok";
-    fileLink.href = `/api/file/${taskId}`;
-    fileLink.download = displayName;
-    fileLink.hidden = false;
-    cancelBtn.hidden = true;
-    addHistory(displayName, modeLabel());
-    activeTaskId = null;
-  } else if (msg.status === "cancelled") {
-    statusLine.textContent = "已取消下载";
-    statusLine.className = "status-line";
-    cancelBtn.hidden = true;
-    activeTaskId = null;
-  } else if (msg.status === "error") {
-    barFill.classList.remove("indeterminate");
-    statusLine.textContent = `下载失败：${msg.error || "未知错误"}`;
-    statusLine.className = "status-line err";
-    cancelBtn.hidden = true;
-    activeTaskId = null;
+function handleStatus(taskId, t, m) {
+  if (m.status === "postprocessing") {
+    t.state.textContent = "合并转码中…";
+    t.fill.classList.add("indeterminate");
+    t.etaEl.textContent = "";
+  } else if (m.status === "done") {
+    const displayName = (m.filename || "").replace(/^[0-9a-f]{8}_/, "");
+    t.row.classList.add("done");
+    t.fill.classList.remove("indeterminate");
+    t.fill.style.width = "100%";
+    t.badge.className = "badge done";
+    t.badge.textContent = "完成";
+    t.state.textContent = modeLabel(t.mode);
+    t.stats.hidden = true;
+    t.msg.hidden = true;
+    setRowActions(t, [
+      {
+        label: "保存到电脑",
+        cls: "primary",
+        href: `/api/file/${taskId}`,
+        download: displayName,
+      },
+    ]);
+  } else if (m.status === "cancelled") {
+    t.fill.classList.remove("indeterminate");
+    t.state.textContent = "已取消";
+    t.stats.hidden = true;
+    setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
+  } else if (m.status === "error") {
+    setRowError(t, m.error || "未知错误");
   }
 }
 
-async function cancelDownload() {
-  if (!activeTaskId) return;
-  cancelBtn.disabled = true;
+// ---------- 退出程序 ----------
+
+function openQuitModal() {
+  const running = [...tasks.values()].filter(
+    (t) => !t.row.classList.contains("done") && t.badge.textContent !== "失败" && t.state.textContent !== "已取消"
+  ).length;
+  quitText.textContent =
+    running > 0
+      ? `还有 ${running} 个任务正在进行，退出后将被中断。`
+      : "退出后需要重新双击程序图标才能再次使用。";
+  quitOverlay.hidden = false;
+  quitCancel.focus();
+}
+
+async function confirmQuit() {
+  quitConfirm.disabled = true;
   try {
-    await fetch(`/api/cancel/${activeTaskId}`, { method: "POST" });
-    statusLine.textContent = "正在取消…";
+    const resp = await fetch("/api/shutdown", { method: "POST" });
+    if (!resp.ok) throw new Error("shutdown failed");
+    quitText.textContent = "已退出，本页面可以直接关闭。";
+    $("quitTitle").textContent = "程序已退出";
+    quitConfirm.hidden = true;
+    quitCancel.textContent = "知道了";
   } catch {
-    cancelBtn.disabled = false;
+    quitText.textContent = "退出失败，服务可能已停止。";
+    quitConfirm.disabled = false;
   }
 }
 
-// ---------- 事件绑定 ----------
+// ---------- 初始化 ----------
+
+async function loadStatus() {
+  try {
+    const resp = await fetch("/api/status");
+    const data = await resp.json();
+    versionBadge.textContent = `yt-dlp ${data.ytdlp_version}`;
+  } catch { /* 徽章保持默认 */ }
+}
 
 parseBtn.addEventListener("click", parseUrl);
 urlInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") parseUrl();
 });
-urlInput.addEventListener("paste", () => {
-  // 粘贴后自动解析
-  setTimeout(parseUrl, 0);
+urlInput.addEventListener("paste", () => setTimeout(parseUrl, 0));
+parseClose.addEventListener("click", () => {
+  parsePanel.hidden = true;
 });
-downloadBtn.addEventListener("click", startDownload);
-cancelBtn.addEventListener("click", cancelDownload);
+startBtn.addEventListener("click", startDownload);
+quitBtn.addEventListener("click", openQuitModal);
+quitCancel.addEventListener("click", () => {
+  quitOverlay.hidden = true;
+});
+quitConfirm.addEventListener("click", confirmQuit);
+quitOverlay.addEventListener("click", (e) => {
+  if (e.target === quitOverlay) quitOverlay.hidden = true;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !quitOverlay.hidden) quitOverlay.hidden = true;
+});
+
+loadStatus();

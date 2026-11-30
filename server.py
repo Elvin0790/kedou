@@ -12,6 +12,7 @@
 import argparse
 import asyncio
 import mimetypes
+import os
 import sys
 import threading
 import time
@@ -26,6 +27,7 @@ from pathlib import Path
 
 import imageio_ffmpeg
 import yt_dlp
+from yt_dlp.version import __version__ as YTDLP_VERSION
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -273,6 +275,18 @@ async def api_cancel(task_id: str):
     if not task:
         raise HTTPException(404, "任务不存在")
     task["cancel"].set()
+    return {"ok": True}
+
+
+@app.get("/api/status")
+async def api_status():
+    return {"ytdlp_version": YTDLP_VERSION, "download_dir": str(DL_DIR)}
+
+
+@app.post("/api/shutdown")
+async def api_shutdown():
+    """退出整个程序（打包成无控制台 exe 后，这是用户退出程序的入口）。"""
+    threading.Timer(0.4, os._exit, args=(0,)).start()
     return {"ok": True}
 
 

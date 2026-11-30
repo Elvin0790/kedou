@@ -27,8 +27,9 @@ python -m venv .venv
 ## 本地打包
 
 ```bash
-# Windows（--add-data 用分号）:
-.venv\Scripts\python -m PyInstaller --noconfirm --clean --onefile --name "视频下载器" ^
+```bash
+# Windows（--add-data 用分号；--noconsole 隐藏控制台窗口）:
+.venv\Scripts\python -m PyInstaller --noconfirm --clean --onefile --noconsole --name "视频下载器" ^
   --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg ^
   --add-data "app;app" launcher.py
 
@@ -57,7 +58,7 @@ git push origin v1.0.0
 
 ## 分发给他人时的说明
 
-**Windows**：双击 exe → 若提示"Windows 已保护你的电脑"，点「更多信息 → 仍要运行」→ 浏览器会自动打开下载器界面。关闭黑色控制台窗口即退出。
+**Windows**：双击 exe → 若提示"Windows 已保护你的电脑"，点「更多信息 → 仍要运行」→ 浏览器会自动打开下载器界面。程序没有控制台窗口，**点界面右上角的「退出程序」按钮即可关闭**。
 
 **macOS**：
 1. 下载后在「终端」里执行一次（解除下载隔离属性）：
