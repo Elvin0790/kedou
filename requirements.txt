@@ -1,0 +1,7 @@
+# 视频下载器依赖
+# yt-dlp 不锁定版本：CI 每次构建都取最新版，以适配各视频网站的最新变化
+yt-dlp
+fastapi
+uvicorn[standard]
+imageio-ffmpeg
+pyinstaller

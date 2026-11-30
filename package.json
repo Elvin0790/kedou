@@ -1,0 +1,9 @@
+{
+  "name": "video-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "基于 yt-dlp 的本地视频下载器（Python FastAPI 后端 + 单页前端）",
+  "scripts": {
+    "dev": ".venv\\Scripts\\python.exe server.py"
+  }
+}
