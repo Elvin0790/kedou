@@ -81,7 +81,42 @@ def save_config():
 
 
 def get_proxy() -> str:
-    return (CONFIG.get("proxy") or "").strip()
+    """代理优先级：用户在设置里填的 > Windows 系统代理（开启时） > 直连。"""
+    manual = (CONFIG.get("proxy") or "").strip()
+    if manual:
+        return manual
+    return detect_system_proxy()
+
+
+def detect_system_proxy() -> str:
+    """读取 Windows 系统代理设置；非 Windows 或未开启时返回空。"""
+    if sys.platform != "win32":
+        return ""
+    try:
+        import winreg
+
+        key = winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+        )
+        enabled, _ = winreg.QueryValueEx(key, "ProxyEnable")
+        if not enabled:
+            return ""
+        server, _ = winreg.QueryValueEx(key, "ProxyServer")
+        server = server.strip()
+        if not server:
+            return ""
+        # 可能是 "http=1.2.3.4:8080;https=..." 形式，取 http 项
+        if "=" in server:
+            parts = dict(
+                p.split("=", 1) for p in server.split(";") if "=" in p
+            )
+            server = parts.get("http") or parts.get("https") or ""
+        if server and "://" not in server:
+            server = "http://" + server
+        return server
+    except OSError:
+        return ""
 
 MAIN_LOOP: asyncio.AbstractEventLoop | None = None
 TASKS: dict[str, dict] = {}
@@ -327,7 +362,10 @@ class ConfigReq(BaseModel):
 
 @app.get("/api/config")
 async def api_get_config():
-    return {"proxy": get_proxy()}
+    return {
+        "proxy": (CONFIG.get("proxy") or "").strip(),
+        "system_proxy": detect_system_proxy(),
+    }
 
 
 @app.post("/api/config")

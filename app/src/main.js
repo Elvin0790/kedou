@@ -392,6 +392,12 @@ async function openSettings() {
     const resp = await fetch("/api/config");
     const data = await resp.json();
     proxyInput.value = data.proxy || "";
+    const tip = $("proxyTip");
+    if (data.system_proxy) {
+      tip.textContent = `已检测到系统代理 ${data.system_proxy}，留空即自动使用；手动填写则覆盖系统代理。`;
+    } else {
+      tip.textContent = "访问 YouTube、X 等海外站点时需要填写，端口以你的代理软件为准；留空表示跟随系统代理。保存后立即生效。";
+    }
   } catch { /* 读取失败就留空 */ }
   settingsOverlay.hidden = false;
   proxyInput.focus();
@@ -407,7 +413,7 @@ async function saveSettings() {
     });
     if (!resp.ok) throw new Error("save failed");
     settingsOverlay.hidden = true;
-    setHint(proxyInput.value.trim() ? "代理已保存，立即生效" : "已保存，使用直连");
+    setHint(proxyInput.value.trim() ? "代理已保存，立即生效" : "已保存，跟随系统代理");
   } catch {
     setHint("设置保存失败，请重试", true);
   } finally {
