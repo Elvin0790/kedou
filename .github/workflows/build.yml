@@ -25,7 +25,7 @@ jobs:
             platform: macos-intel
             sep: ":"          # macOS / Linux 用冒号
             artifact: 蝌蚪-macos-intel
-          - os: macos-latest  # Apple Silicon (M 系列) Mac
+          - os: macos-15      # Apple Silicon (M 系列) Mac；macos-latest 容量紧张易排队失败
             platform: macos-arm64
             sep: ":"
             artifact: 蝌蚪-macos-arm64
