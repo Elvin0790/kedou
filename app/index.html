@@ -227,6 +227,7 @@ footer{
   box-shadow:0 16px 48px oklch(0.26 0.012 260 / 0.20);
   padding:26px;max-width:350px;width:100%;
 }
+.modal.wide{max-width:420px}
 .modal h3{font-size:15.5px;margin-bottom:8px;letter-spacing:.02em}
 .modal p{font-size:13.5px;color:var(--ink-2)}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
@@ -333,12 +334,12 @@ footer{
 
 <!-- 设置 -->
 <div class="overlay" id="settingsOverlay" hidden>
-  <div class="modal" role="dialog" aria-labelledby="settingsTitle">
+  <div class="modal wide" role="dialog" aria-labelledby="settingsTitle">
     <h3 id="settingsTitle">设置</h3>
     <div class="field">
       <label for="proxyInput">网络代理</label>
       <input id="proxyInput" type="text" placeholder="http://127.0.0.1:7890" autocomplete="off" spellcheck="false">
-      <p class="tip" id="proxyTip">访问 YouTube、X 等海外站点时需要填写，端口以你的代理软件为准；留空表示跟随系统代理。保存后立即生效。</p>
+      <p class="tip" id="proxyTip">访问 YouTube、X 等海外站点时填写，留空表示跟随系统代理。常见默认端口：v2ray 填 http://127.0.0.1:10808，Clash 填 http://127.0.0.1:7890，Shadowsocks 填 socks5://127.0.0.1:1080，端口以你的软件设置为准。保存后立即生效。</p>
     </div>
     <div class="modal-actions">
       <button class="act" id="settingsCancel">取消</button>

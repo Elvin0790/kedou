@@ -16,3 +16,4 @@ downloads/
 Thumbs.db
 research/
 config.json
+replay_pid*.log

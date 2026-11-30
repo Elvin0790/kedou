@@ -396,7 +396,7 @@ async function openSettings() {
     if (data.system_proxy) {
       tip.textContent = `已检测到系统代理 ${data.system_proxy}，留空即自动使用；手动填写则覆盖系统代理。`;
     } else {
-      tip.textContent = "访问 YouTube、X 等海外站点时需要填写，端口以你的代理软件为准；留空表示跟随系统代理。保存后立即生效。";
+      tip.textContent = "访问 YouTube、X 等海外站点时填写，留空表示跟随系统代理。常见默认端口：v2ray 填 http://127.0.0.1:10808，Clash 填 http://127.0.0.1:7890，Shadowsocks 填 socks5://127.0.0.1:1080，端口以你的软件设置为准。保存后立即生效。";
     }
   } catch { /* 读取失败就留空 */ }
   settingsOverlay.hidden = false;
