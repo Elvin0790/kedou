@@ -1,4 +1,4 @@
-# 拾光
+# 蝌蚪
 
 本地视频下载工具：粘贴链接 · 即刻下载。网页界面 + 本地服务，支持 YouTube、X、Bilibili 等数千个站点。可打包成免安装的单文件程序，对方双击即用，无需安装 Python 等任何环境。
 
@@ -28,12 +28,12 @@ python -m venv .venv
 
 ```bash
 # Windows（--add-data 用分号；--noconsole 隐藏控制台窗口）:
-.venv\Scripts\python -m PyInstaller --noconfirm --clean --onefile --noconsole --name "拾光" ^
+.venv\Scripts\python -m PyInstaller --noconfirm --clean --onefile --noconsole --name "蝌蚪" ^
   --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg ^
   --add-data "app;app" launcher.py
 
 # macOS（--add-data 用冒号）:
-.venv/bin/python -m PyInstaller --noconfirm --clean --onefile --name "拾光" \
+.venv/bin/python -m PyInstaller --noconfirm --clean --onefile --name "蝌蚪" \
   --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg \
   --add-data "app:app" launcher.py
 ```
@@ -44,9 +44,9 @@ python -m venv .venv
 
 推送到 `main` 分支后，Actions 会自动构建三个平台的免安装包，在 Actions 运行记录页的 **Artifacts** 里下载：
 
-- `拾光-windows.exe`
-- `拾光-macos-intel`（Intel 芯片 Mac）
-- `拾光-macos-arm64`（M 系列芯片 Mac）
+- `蝌蚪-windows.exe`
+- `蝌蚪-macos-intel`（Intel 芯片 Mac）
+- `蝌蚪-macos-arm64`（M 系列芯片 Mac）
 
 打一个 tag 会自动生成正式 Release 下载页：
 
@@ -62,8 +62,8 @@ git push origin v1.0.0
 **macOS**：
 1. 下载后在「终端」里执行一次（解除下载隔离属性）：
    ```bash
-   chmod +x 拾光-macos-arm64
-   xattr -d com.apple.quarantine 拾光-macos-arm64
+   chmod +x 蝌蚪-macos-arm64
+   xattr -d com.apple.quarantine 蝌蚪-macos-arm64
    ```
 2. 之后双击运行即可；若被拦截，到「系统设置 → 隐私与安全性」点「仍要打开」。
 
