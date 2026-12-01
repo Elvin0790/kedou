@@ -275,7 +275,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .hero{
   flex:1;display:flex;flex-direction:column;
   align-items:center;justify-content:center;
-  padding:40px 24px 90px;text-align:center;
+  padding:32px 24px 40px;text-align:center;overflow-y:auto;
 }
 .hero .logo-badge{width:54px;height:54px;border-radius:15px;margin-bottom:22px}
 .hero h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
@@ -299,6 +299,36 @@ button:disabled{cursor:not-allowed;opacity:.45}
 }
 .sample:hover{background:var(--accent-soft);color:var(--accent)}
 .hero-note{margin-top:22px;font-size:12.5px;color:var(--ink-3)}
+
+/* 支持平台 */
+.hero-sites{margin-top:44px;width:min(640px,100%)}
+.hero-sites-title{
+  display:flex;align-items:center;gap:14px;
+  font-size:12px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:16px;
+}
+.hero-sites-title::before,.hero-sites-title::after{
+  content:"";flex:1;height:1px;background:var(--line-soft);
+}
+.site-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
+}
+.site-chip{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line-soft);
+  transition:all .15s ease-out;text-align:left;
+  text-decoration:none;color:inherit;
+}
+.site-chip:hover{
+  border-color:var(--accent);box-shadow:var(--shadow-card);
+  transform:translateY(-1px);
+}
+.site-ico{
+  width:26px;height:26px;border-radius:8px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:12px;font-weight:700;
+}
+.site-name{font-size:12.5px;color:var(--ink-2);font-weight:500;white-space:nowrap}
 
 /* ---------- 右侧详情面板 ---------- */
 .detail{
@@ -492,6 +522,41 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <button class="sample" data-url="https://www.youtube.com/watch?v=aqz-KE-bpKQ">YouTube · Big Buck Bunny</button>
     </div>
     <p class="hero-note">复制好链接切回这里，会自动帮你填上</p>
+    <div class="hero-sites">
+      <p class="hero-sites-title">不知道下什么？去这些站点逛逛热门</p>
+      <div class="site-grid">
+        <a class="site-chip" href="https://www.bilibili.com/v/popular/all" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#00A1D6">B</span><span class="site-name">哔哩哔哩</span>
+        </a>
+        <a class="site-chip" href="https://www.youtube.com/feed/trending" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#FF0033">Y</span><span class="site-name">YouTube</span>
+        </a>
+        <a class="site-chip" href="https://www.douyin.com/hot" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#161823">抖</span><span class="site-name">抖音</span>
+        </a>
+        <a class="site-chip" href="https://x.com/explore" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#0F1419">X</span><span class="site-name">X</span>
+        </a>
+        <a class="site-chip" href="https://www.tiktok.com/explore" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#25F4EE;color:#161823">T</span><span class="site-name">TikTok</span>
+        </a>
+        <a class="site-chip" href="https://s.weibo.com/top/summary" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#E6162D">微</span><span class="site-name">微博</span>
+        </a>
+        <a class="site-chip" href="https://www.ixigua.com" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#FF6A00">西</span><span class="site-name">西瓜视频</span>
+        </a>
+        <a class="site-chip" href="https://www.instagram.com/explore" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)">I</span><span class="site-name">Instagram</span>
+        </a>
+        <a class="site-chip" href="https://www.twitch.tv/directory" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#9146FF">Tw</span><span class="site-name">Twitch</span>
+        </a>
+        <a class="site-chip" href="https://vimeo.com/watch" target="_blank" rel="noopener">
+          <span class="site-ico" style="background:#1AB7EA">V</span><span class="site-name">Vimeo</span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- 任务模式 -->
