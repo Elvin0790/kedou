@@ -6,26 +6,26 @@
 <title>蝌蚪</title>
 <style>
 :root{
-  /* 墨黑侧栏 + 纸白主区 + 青玉点缀 */
-  --bg: #f4f4f2;
-  --sidebar: #16181d;
-  --side-ink: #b9bdc7;
-  --side-ink-dim: rgba(255,255,255,.42);
+  /* 明亮视频站风格：白侧栏 + B 站蓝 */
+  --bg: #f6f7f8;
+  --sidebar: #ffffff;
+  --side-ink: #4b5058;
+  --side-ink-dim: #9aa0a8;
   --card: #ffffff;
-  --line: #e8e8e5;
-  --line-soft: #efefec;
-  --ink: #191b1f;
-  --ink-2: #62666d;
-  --ink-3: #9a9ea6;
-  --accent: #0d9488;
-  --accent-hover: #0b8276;
-  --accent-soft: rgba(13,148,136,.10);
-  --accent-grad: linear-gradient(90deg, #0d9488, #2dd4bf);
+  --line: #e7e8ea;
+  --line-soft: #f0f1f3;
+  --ink: #18191c;
+  --ink-2: #61666d;
+  --ink-3: #9499a1;
+  --accent: #00a1d6;
+  --accent-hover: #008fbe;
+  --accent-soft: rgba(0,161,214,.10);
+  --accent-grad: linear-gradient(90deg, #00a1d6, #45c8f5);
   --green: #16a34a;
   --red: #dc2626;
-  --shadow-card: 0 1px 2px rgba(20,22,26,.05);
-  --shadow-lift: 0 6px 20px rgba(20,22,26,.09);
-  --shadow-pop: 0 8px 32px rgba(20,22,26,.12);
+  --shadow-card: 0 1px 2px rgba(20,22,26,.04);
+  --shadow-lift: 0 6px 20px rgba(20,22,26,.08);
+  --shadow-pop: 0 8px 32px rgba(20,22,26,.10);
   --sans: -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;
   --mono: ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
 }
@@ -46,6 +46,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 /* ---------- 左侧栏（墨黑） ---------- */
 .sidebar{
   width:228px;flex:none;background:var(--sidebar);
+  border-right:1px solid var(--line-soft);
   display:flex;flex-direction:column;padding:14px 10px 10px;
   overflow-y:auto;
 }
@@ -54,21 +55,21 @@ button:disabled{cursor:not-allowed;opacity:.45}
 }
 .logo-badge{
   width:26px;height:26px;border-radius:8px;flex:none;
-  background:linear-gradient(135deg,#0d9488,#14b8a6);
+  background:linear-gradient(135deg,#00a1d6,#45c8f5);
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 2px 8px rgba(13,148,136,.35);
+  box-shadow:0 2px 8px rgba(0,161,214,.30);
 }
-.logo-name{font-size:17px;font-weight:700;letter-spacing:.06em;color:#f2f3f5}
+.logo-name{font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
 .nav-item{
   display:flex;align-items:center;gap:8px;
   padding:6px 9px;border-radius:8px;
   font-size:13.5px;font-weight:500;color:var(--side-ink);
   width:100%;text-align:left;transition:all .15s ease-out;
 }
-.nav-item:hover{background:rgba(255,255,255,.06);color:#f2f3f5}
-.nav-item.active{background:rgba(255,255,255,.10);color:#fff;font-weight:600}
+.nav-item:hover{background:rgba(20,22,26,.045);color:var(--ink)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .nav-item svg{flex:none;color:var(--side-ink-dim)}
-.nav-item.active svg{color:#2dd4bf}
+.nav-item.active svg{color:var(--accent)}
 .nav-count{margin-left:auto;font-size:12px;color:var(--side-ink-dim);font-weight:400}
 
 .side-label{
@@ -81,42 +82,42 @@ button:disabled{cursor:not-allowed;opacity:.45}
   padding:5px 9px;border-radius:7px;font-size:13px;color:var(--side-ink);
   width:100%;text-align:left;transition:all .15s ease-out;
 }
-.side-task:hover{background:rgba(255,255,255,.06);color:#f2f3f5}
+.side-task:hover{background:rgba(20,22,26,.045);color:var(--ink)}
 .side-task span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ring{
   width:14px;height:14px;border-radius:50%;flex:none;
   border:2px solid var(--side-ink-dim);
 }
-.ring.run{border-color:#2dd4bf;border-top-color:transparent;animation:spin 1s linear infinite}
+.ring.run{border-color:var(--accent);border-top-color:transparent;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .side-empty{font-size:12px;color:var(--side-ink-dim);padding:2px 9px;line-height:1.55}
 
-/* 上手清单（深色玻璃卡片） */
+/* 上手清单 */
 .checklist{
-  margin-top:auto;background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.08);
+  margin-top:auto;background:#f6f7f8;
+  border:1px solid var(--line-soft);
   border-radius:14px;padding:11px 12px;
 }
 .checklist-head{
   display:flex;align-items:center;gap:8px;
-  font-size:13px;font-weight:600;margin-bottom:7px;color:#f2f3f5;
+  font-size:13px;font-weight:600;margin-bottom:7px;color:var(--ink);
 }
-.checklist-head .progress{margin-left:auto;font-size:12px;color:var(--side-ink-dim);font-weight:400}
-.checklist-head button{color:var(--side-ink-dim);font-size:14px;padding:2px 5px;border-radius:6px}
-.checklist-head button:hover{background:rgba(255,255,255,.08);color:#fff}
+.checklist-head .progress{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:400}
+.checklist-head button{color:var(--ink-3);font-size:14px;padding:2px 5px;border-radius:6px}
+.checklist-head button:hover{background:rgba(20,22,26,.06);color:var(--ink)}
 .check-item{
   display:flex;align-items:center;gap:9px;padding:4px 0;
-  font-size:13px;color:var(--side-ink);
+  font-size:13px;color:var(--ink-2);
 }
 .check-item .box{
   width:16px;height:16px;border-radius:50%;flex:none;
-  border:1.5px solid var(--side-ink-dim);
+  border:1.5px solid var(--ink-3);opacity:.55;
   display:flex;align-items:center;justify-content:center;
 }
 .check-item .box svg{display:none}
-.check-item.done{color:var(--side-ink-dim)}
-.check-item.done .box{border-color:#2dd4bf;background:#2dd4bf}
-.check-item.done .box svg{display:block;color:#16181d}
+.check-item.done{color:var(--ink-3)}
+.check-item.done .box{border-color:var(--accent);background:var(--accent);opacity:1}
+.check-item.done .box svg{display:block;color:#fff}
 
 .sidebar-foot{padding-top:10px;display:flex;flex-direction:column;gap:1px}
 .sidebar-foot .nav-item{font-size:13px}
@@ -215,7 +216,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .chip:hover{background:rgba(20,22,26,.04)}
 .chip.active{
   background:var(--card);color:var(--ink);font-weight:600;
-  box-shadow:0 0 0 1.5px var(--accent),0 1px 4px rgba(13,148,136,.18);
+  box-shadow:0 0 0 1.5px var(--accent),0 1px 4px rgba(0,161,214,.20);
 }
 .chip.active .sz{background:var(--accent-soft);color:var(--accent)}
 
@@ -267,7 +268,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
   display:flex;align-items:center;justify-content:center;
   transition:all .18s ease-out;
 }
-.send-btn.ready{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.35)}
+.send-btn.ready{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(0,161,214,.35)}
 .send-btn.ready:hover{background:var(--accent-hover)}
 
 /* ---------- 空状态（主区居中） ---------- */
