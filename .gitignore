@@ -21,3 +21,6 @@ video_tools.md
 *.spec
 preview-*.png
 _check.png
+
+# 闲鱼发布资料
+listing/
