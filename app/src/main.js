@@ -232,7 +232,7 @@ async function parseUrl(rawUrl) {
   parsing = true;
   parseBtn.classList.remove("ready");
   parseBtnHero.classList.remove("ready");
-  setHint("正在读取视频信息…");
+  setHint("正在解析视频…");
   urlInputHero.value = url;
   urlInput.value = url;
 
@@ -244,7 +244,7 @@ async function parseUrl(rawUrl) {
   parseThumb.closest(".thumb-wrap").hidden = true;
   parseDuration.hidden = true;
   qualityChips.innerHTML = "";
-  parseHint2.textContent = "正在读取视频信息…";
+  parseHint2.textContent = "正在解析视频…";
   startBtn.hidden = true;
   updateLayout();
   refreshCounts();
@@ -331,7 +331,7 @@ function renderParsePanel(info) {
     });
     qualityChips.appendChild(chip);
   }
-  parseHint2.textContent = "选好画质";
+  parseHint2.textContent = "选一档清晰度";
   startBtn.hidden = false;
   renderDetail();
 }
@@ -558,7 +558,7 @@ function listenProgress(taskId, t) {
 function handleStatus(taskId, t, m) {
   if (m.status === "postprocessing") {
     t.stage = 3;
-    t.stText.textContent = "整理成视频文件…";
+    t.stText.textContent = "正在合并音视频…";
     t.fill.classList.add("indeterminate");
     t.lastSpeed = 0;
     refreshCounts();
@@ -609,7 +609,7 @@ function handleStatus(taskId, t, m) {
 
 // ---------- 详情面板 ----------
 
-const STEP_NAMES = ["读取视频信息", "选择画质", "下载视频", "整理成视频文件", "保存到 downloads"];
+const STEP_NAMES = ["解析链接", "选择清晰度", "下载文件", "合并音视频", "写入 downloads"];
 
 function selectTask(id) {
   selectedTaskId = id;
@@ -643,10 +643,10 @@ function renderDetail() {
     thumb = info ? info.thumbnail : "";
     mode = selectedMode;
     if (!info) { stage = 0; stageSub = "正在打开网页…"; }
-    else { stage = 1; stageSub = "点一档清晰度"; }
-    fileName = "读到以后再定";
+    else { stage = 1; stageSub = "点选一档"; }
+    fileName = "解析后确定";
     acts = info
-      ? [{ label: "马上开始", cls: "primary", fn: () => startDownload() },
+      ? [{ label: "开始下载", cls: "primary", fn: () => startDownload() },
          { label: "取消", cls: "text", fn: () => { parsePanel.hidden = true; selectedTaskId = null; updateLayout(); refreshCounts(); renderDetail(); } }]
       : [{ label: "取消", cls: "text", fn: () => { parsePanel.hidden = true; selectedTaskId = null; updateLayout(); refreshCounts(); renderDetail(); } }];
   } else {
@@ -655,7 +655,7 @@ function renderDetail() {
     url = t.url;
     thumb = t.thumb;
     mode = t.mode;
-    fileName = t.filename || "下载完成后显示";
+    fileName = t.filename || "下载后显示";
     if (t.error) { stage = t.stage; stageSub = t.error; }
     else if (t.done) { stage = 4; stageSub = ""; }
     else if (t.stage === 3) { stage = 3; stageSub = "合并视频和音频"; }
@@ -705,7 +705,7 @@ function renderDetail() {
 
   ext = mode === "audio" ? "MP3" : "MP4";
   dExt.textContent = ext;
-  dFileName.textContent = fileName === "读到以后再定" || fileName === "下载完成后显示"
+  dFileName.textContent = fileName === "解析后确定" || fileName === "下载后显示"
     ? `${ext} · ${fileName}` : fileName;
 
   dSteps.innerHTML = "";

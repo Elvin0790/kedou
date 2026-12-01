@@ -442,13 +442,13 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
   <div class="checklist" id="checklist">
     <div class="checklist-head">
-      上手清单
+      新手指引
       <span class="progress num" id="checkProgress">0/2</span>
       <button id="checklistClose" aria-label="关闭">✕</button>
     </div>
     <div class="check-item" id="check1">
       <span class="box"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>
-      下载第一个视频
+      完成第一个下载
     </div>
     <div class="check-item" id="check2">
       <span class="box"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>
@@ -474,10 +474,10 @@ button:disabled{cursor:not-allowed;opacity:.45}
   <!-- 空状态 -->
   <div class="hero" id="hero">
     <div class="logo-badge"><svg width="31" height="31" viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="8.5" r="5.2" fill="#fff"/><path d="M13.2 12.2c3.2 1.6 4.4 3.7 3.9 5.9-.4 1.7-2 2.7-3.8 2.7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-    <h2>粘贴链接，开始下载</h2>
-    <p class="sub">YouTube、B 站、X、抖音等上千个网站都可以</p>
+    <h2>粘贴链接，即刻下载</h2>
+    <p class="sub">上千个视频站都能下：YouTube、B 站、X、抖音……</p>
     <div class="hero-dock">
-      <input class="dock-input" id="urlInputHero" type="url" placeholder="粘贴视频、音乐或图片的链接" autocomplete="off">
+      <input class="dock-input" id="urlInputHero" type="url" placeholder="粘贴视频或音频链接" autocomplete="off">
       <div class="dock-foot">
         <span class="dock-tip" style="padding-left:10px">回车开始解析</span>
         <div class="dock-right">
@@ -518,7 +518,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
         <div class="chips" id="qualityChips"></div>
         <div class="task-status">
           <span id="parseHint2">选好画质</span>
-          <button class="hint-act" id="startBtn">马上开始</button>
+          <button class="hint-act" id="startBtn">开始下载</button>
         </div>
       </div>
       <div class="task-side">
@@ -533,7 +533,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
   <!-- 底部输入条 -->
   <div class="dock" id="dock" hidden>
-    <input class="dock-input" id="urlInput" type="url" placeholder="粘贴视频、音乐或图片的链接" autocomplete="off">
+    <input class="dock-input" id="urlInput" type="url" placeholder="粘贴视频或音频链接" autocomplete="off">
     <div class="dock-foot">
       <span class="dock-tip" id="parseHint" style="padding-left:10px">回车开始解析</span>
       <div class="dock-right">
@@ -554,10 +554,10 @@ button:disabled{cursor:not-allowed;opacity:.45}
   <a class="d-link" id="dLink" href="#" target="_blank" rel="noopener"></a>
   <div class="d-acts" id="dActs"></div>
   <hr class="d-sep">
-  <div class="d-group-title">进行到哪一步</div>
+  <div class="d-group-title">下载进度</div>
   <div class="steps" id="dSteps"></div>
   <hr class="d-sep">
-  <div class="d-group-title">会保存为</div>
+  <div class="d-group-title">输出文件</div>
   <div class="d-file">
     <div class="file-ic"><span class="ext" id="dExt">MP4</span></div>
     <div>
