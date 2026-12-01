@@ -1,23 +1,52 @@
-// 蝌蚪前端逻辑（桌面应用风格：侧边栏 + 卡片任务列表）
+// 蝌蚪前端逻辑（三栏桌面应用风格：侧栏 + 任务列表 + 详情面板）
 
 const $ = (id) => document.getElementById(id);
 
+// 输入区（空状态 hero 与底部 dock 各一套）
+const hero = $("hero");
+const urlInputHero = $("urlInputHero");
+const parseBtnHero = $("parseBtnHero");
+const topbar = $("topbar");
+const scroll = $("scroll");
+const dock = $("dock");
 const urlInput = $("urlInput");
 const parseBtn = $("parseBtn");
 const parseHint = $("parseHint");
+
+// 解析卡片
 const parsePanel = $("parsePanel");
 const parseClose = $("parseClose");
 const parseThumb = $("parseThumb");
 const parseDuration = $("parseDuration");
 const parseTitle = $("parseTitle");
-const parseMeta = $("parseMeta");
+const parseSite = $("parseSite");
+const parseUrlEl = $("parseUrl");
 const qualityChips = $("qualityChips");
 const startBtn = $("startBtn");
+const parseHint2 = $("parseHint2");
+
+// 任务区
 const taskList = $("taskList");
 const tasksCount = $("tasksCount");
 const navCount = $("navCount");
-const emptyState = $("emptyState");
 const segTabs = $("segTabs");
+const segRun = $("segRun");
+const segDone = $("segDone");
+const segErr = $("segErr");
+const runningLabel = $("runningLabel");
+const runningList = $("runningList");
+
+// 详情面板
+const detail = $("detail");
+const dPreview = $("dPreview");
+const dTitle = $("dTitle");
+const dLink = $("dLink");
+const dActs = $("dActs");
+const dSteps = $("dSteps");
+const dExt = $("dExt");
+const dFileName = $("dFileName");
+
+// 弹窗
 const quitBtn = $("quitBtn");
 const quitOverlay = $("quitOverlay");
 const quitText = $("quitText");
@@ -29,10 +58,11 @@ const proxyInput = $("proxyInput");
 const settingsCancel = $("settingsCancel");
 const settingsSave = $("settingsSave");
 
-let currentInfo = null;   // 当前解析结果
+let currentInfo = null;      // 当前解析结果
 let selectedMode = "best";
-let currentFilter = "all"; // 分段筛选：all / run / done
-const tasks = new Map();  // taskId -> rowState
+let currentFilter = "run";   // run / done / err
+let selectedTaskId = null;   // 详情面板选中的任务（"__parse__" 表示解析卡片）
+const tasks = new Map();     // taskId -> rowState
 
 // ---------- 工具 ----------
 
@@ -48,41 +78,94 @@ function fmtEta(s) {
   if (s == null) return "";
   s = Math.max(0, Math.round(s));
   const m = Math.floor(s / 60), sec = s % 60;
-  return m > 0 ? `剩余约 ${m} 分 ${sec} 秒` : `剩余约 ${sec} 秒`;
+  return m > 0 ? `剩余 ${m} 分 ${sec} 秒` : `剩余 ${sec} 秒`;
 }
 
-function setHint(msg, isError = false) {
-  parseHint.textContent = msg;
-  parseHint.classList.toggle("error", isError);
+function shortUrl(u) {
+  return (u || "").replace(/^https?:\/\//, "");
 }
 
 function modeLabel(mode) {
-  if (mode === "best") return "最佳画质";
+  if (mode === "best") return "最清晰";
   if (mode === "audio") return "音频 MP3";
-  return Number(mode) >= 2160 ? "4K" : `${mode}P`;
+  return Number(mode) >= 2160 ? "2160p" : `${mode}p`;
 }
 
-function updateCount() {
-  const n = tasks.size;
-  tasksCount.textContent = n > 0 ? `${n} 个任务` : "";
-  emptyState.hidden = n > 0;
-  const running = [...tasks.values()].filter((t) => t.running).length;
-  navCount.hidden = running === 0;
-  navCount.textContent = running;
+function hostOf(u) {
+  try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; }
 }
 
-// ---------- 分段筛选 ----------
+// ---------- 布局切换（空状态 / 任务模式） ----------
+
+function updateLayout() {
+  const hasAny = tasks.size > 0 || !parsePanel.hidden;
+  hero.hidden = hasAny;
+  topbar.hidden = !hasAny;
+  scroll.hidden = !hasAny;
+  dock.hidden = !hasAny;
+}
+
+// ---------- 计数与筛选 ----------
+
+function taskGroup(t) {
+  if (t.error) return "err";
+  if (t.done) return "done";
+  return "run";
+}
+
+function refreshCounts() {
+  let run = 0, done = 0, err = 0;
+  for (const t of new Set(tasks.values())) {
+    const g = taskGroup(t);
+    if (g === "run") run++;
+    else if (g === "done") done++;
+    else err++;
+  }
+  if (!parsePanel.hidden) run++;
+  segRun.textContent = run;
+  segDone.textContent = done;
+  segErr.textContent = err;
+  navCount.hidden = run === 0;
+  navCount.textContent = run;
+
+  const speedSum = [...new Set(tasks.values())]
+    .reduce((s, t) => s + (t.lastSpeed || 0), 0);
+  tasksCount.textContent = run > 0
+    ? `${run} 个下载中${speedSum ? " · " + fmtBytes(speedSum) + "/s" : ""}`
+    : "";
+
+  // 侧栏进行中列表
+  runningLabel.hidden = run === 0;
+  runningList.innerHTML = "";
+  for (const t of new Set(tasks.values())) {
+    if (taskGroup(t) !== "run") continue;
+    const item = document.createElement("button");
+    item.className = "side-task";
+    const ring = document.createElement("span");
+    ring.className = "ring" + (t.running ? " run" : "");
+    const name = document.createElement("span");
+    name.textContent = t.title;
+    item.append(ring, name);
+    item.addEventListener("click", () => selectTask(t.id));
+    runningList.appendChild(item);
+  }
+
+  applyFilter();
+}
 
 function matchFilter(t) {
-  if (currentFilter === "all") return true;
-  if (currentFilter === "run") return t.running;
-  return t.row.classList.contains("done");
+  const g = taskGroup(t);
+  if (currentFilter === "run") return g === "run";
+  if (currentFilter === "done") return g === "done";
+  return g === "err";
 }
 
 function applyFilter() {
   for (const t of new Set(tasks.values())) {
     t.row.style.display = matchFilter(t) ? "" : "none";
   }
+  if (parsePanel.hidden) parsePanel.style.display = "";
+  else parsePanel.style.display = currentFilter === "run" ? "" : "none";
 }
 
 segTabs.addEventListener("click", (e) => {
@@ -95,19 +178,79 @@ segTabs.addEventListener("click", (e) => {
   applyFilter();
 });
 
+// ---------- 上手清单 ----------
+
+const CHECK_KEY = "kedou_checklist";
+const checklist = (() => {
+  try { return JSON.parse(localStorage.getItem(CHECK_KEY)) || {}; }
+  catch { return {}; }
+})();
+
+function renderChecklist() {
+  const box = $("checklist");
+  if (checklist.hidden) { box.hidden = true; return; }
+  const c1 = $("check1"), c2 = $("check2");
+  c1.classList.toggle("done", !!checklist.c1);
+  c2.classList.toggle("done", !!checklist.c2);
+  const n = (checklist.c1 ? 1 : 0) + (checklist.c2 ? 1 : 0);
+  $("checkProgress").textContent = `${n}/2`;
+}
+
+function checkDone(key) {
+  if (checklist[key]) return;
+  checklist[key] = true;
+  localStorage.setItem(CHECK_KEY, JSON.stringify(checklist));
+  renderChecklist();
+}
+
+$("checklistClose").addEventListener("click", () => {
+  checklist.hidden = true;
+  localStorage.setItem(CHECK_KEY, JSON.stringify(checklist));
+  renderChecklist();
+});
+
+// ---------- 输入框联动 ----------
+
+function syncSendBtn(input, btn) {
+  btn.classList.toggle("ready", !!input.value.trim());
+}
+urlInput.addEventListener("input", () => syncSendBtn(urlInput, parseBtn));
+urlInputHero.addEventListener("input", () => syncSendBtn(urlInputHero, parseBtnHero));
+
+function setHint(msg, isError = false) {
+  parseHint.textContent = msg;
+  parseHint.style.color = isError ? "var(--red)" : "";
+}
+
 // ---------- 解析 ----------
 
-async function parseUrl() {
-  const url = urlInput.value.trim();
-  if (!url) {
-    setHint("请先粘贴一个视频链接", true);
-    urlInput.focus();
-    return;
-  }
-  parseBtn.disabled = true;
-  parseBtn.textContent = "解析中…";
-  setHint("正在解析视频信息，请稍候…");
-  parsePanel.hidden = true;
+let parsing = false;
+
+async function parseUrl(rawUrl) {
+  const url = (rawUrl ?? urlInput.value ?? urlInputHero.value).trim();
+  if (!url || parsing) return;
+  parsing = true;
+  parseBtn.classList.remove("ready");
+  parseBtnHero.classList.remove("ready");
+  setHint("正在读取视频信息…");
+  urlInputHero.value = url;
+  urlInput.value = url;
+
+  // 解析中也展示成一张任务卡（进行中）
+  parsePanel.hidden = false;
+  parseTitle.textContent = shortUrl(url);
+  parseSite.textContent = hostOf(url);
+  parseUrlEl.textContent = "";
+  parseThumb.closest(".thumb-wrap").hidden = true;
+  parseDuration.hidden = true;
+  qualityChips.innerHTML = "";
+  parseHint2.textContent = "正在读取视频信息…";
+  startBtn.hidden = true;
+  updateLayout();
+  refreshCounts();
+  selectTask("__parse__");
+  renderDetail();
+
   try {
     const resp = await fetch("/api/info", {
       method: "POST",
@@ -118,18 +261,23 @@ async function parseUrl() {
     if (!resp.ok) throw new Error(data.detail || "解析失败");
     currentInfo = data;
     renderParsePanel(data);
-    setHint("解析成功，选择清晰度后开始下载");
+    setHint("回车开始解析");
   } catch (e) {
+    parsePanel.hidden = true;
+    selectedTaskId = null;
+    renderDetail();
     setHint(e.message || "解析失败，请检查链接是否有效", true);
+    updateLayout();
+    refreshCounts();
   } finally {
-    parseBtn.disabled = false;
-    parseBtn.textContent = "解析";
+    parsing = false;
   }
 }
 
 function renderParsePanel(info) {
   parseTitle.textContent = info.title;
-  parseMeta.textContent = [info.site, info.uploader].filter(Boolean).join(" · ");
+  parseSite.textContent = info.site || hostOf(info.webpage_url);
+  parseUrlEl.textContent = shortUrl(info.webpage_url);
   const wrap = parseThumb.closest(".thumb-wrap");
   if (info.thumbnail) {
     parseThumb.src = info.thumbnail;
@@ -146,84 +294,99 @@ function renderParsePanel(info) {
 
   qualityChips.innerHTML = "";
   const sizes = info.sizes || {};
-  const options = [{ mode: "best", label: "最佳画质", size: null }];
+  const options = [{ mode: "best", label: "最清晰", size: null }];
   const heights = info.heights || [];
   for (const std of [2160, 1440, 1080, 720, 480, 360]) {
     if (heights.some((h) => h >= std)) {
       options.push({
         mode: String(std),
-        label: std >= 2160 ? "4K" : `${std}P`,
+        label: std >= 2160 ? "2160p" : `${std}p`,
         size: sizes[String(std)] || null,
       });
     }
   }
-  options.push({ mode: "audio", label: "仅音频 MP3", size: null });
+  options.push({ mode: "audio", label: "音频", size: null });
 
   if (!options.some((o) => o.mode === selectedMode)) selectedMode = "best";
   for (const opt of options) {
     const chip = document.createElement("button");
-    chip.className = "chip" + (opt.mode === selectedMode ? " active" : "");
+    chip.className = "chip num" + (opt.mode === selectedMode ? " active" : "");
     chip.dataset.mode = opt.mode;
     const label = document.createElement("span");
     label.textContent = opt.label;
     chip.appendChild(label);
     if (opt.size) {
       const sz = document.createElement("span");
-      sz.className = "sz num";
-      sz.textContent = `约 ${fmtBytes(opt.size)}`;
+      sz.className = "sz";
+      sz.textContent = fmtBytes(opt.size);
       chip.appendChild(sz);
     }
-    chip.addEventListener("click", () => {
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
       selectedMode = opt.mode;
       qualityChips.querySelectorAll(".chip").forEach((c) =>
         c.classList.toggle("active", c.dataset.mode === opt.mode)
       );
+      renderDetail();
     });
     qualityChips.appendChild(chip);
   }
-  parsePanel.hidden = false;
+  parseHint2.textContent = "选好画质";
+  startBtn.hidden = false;
+  renderDetail();
 }
 
-// ---------- 下载任务 ----------
+// ---------- 任务卡片 ----------
 
-function createTaskRow(taskId, title, thumb, mode) {
+function createTaskRow(taskId, info, mode) {
   const card = document.createElement("div");
-  card.className = "card";
+  card.className = "task";
 
   const wrap = document.createElement("div");
   wrap.className = "thumb-wrap";
-  const img = document.createElement("img");
-  img.alt = "";
-  img.referrerPolicy = "no-referrer";
-  if (thumb) img.src = thumb;
-  else wrap.hidden = true;
-  wrap.appendChild(img);
+  if (info.thumbnail) {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    img.src = info.thumbnail;
+    wrap.appendChild(img);
+    if (info.duration) {
+      const badge = document.createElement("span");
+      badge.className = "duration-badge";
+      badge.textContent = info.duration;
+      wrap.appendChild(badge);
+    }
+  } else {
+    wrap.innerHTML = '<svg class="ph" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  }
 
-  const body = document.createElement("div");
-  body.className = "card-body";
+  const main = document.createElement("div");
+  main.className = "task-main";
 
-  const head = document.createElement("div");
-  head.style.display = "flex";
-  head.style.alignItems = "flex-start";
-  head.style.gap = "10px";
   const titleEl = document.createElement("p");
-  titleEl.className = "card-title";
-  titleEl.style.flex = "1";
-  titleEl.style.minWidth = "0";
-  titleEl.textContent = title;
-  const pill = document.createElement("span");
-  pill.className = "pill";
-  pill.textContent = "等待中";
-  head.append(titleEl, pill);
+  titleEl.className = "task-title";
+  titleEl.textContent = info.title;
 
-  const meta = document.createElement("p");
-  meta.className = "card-meta num";
-  const quality = document.createElement("span");
-  quality.textContent = modeLabel(mode);
-  const sizeEl = document.createElement("span");
-  const speedEl = document.createElement("span");
-  const etaEl = document.createElement("span");
-  meta.append(quality, sizeEl, speedEl, etaEl);
+  const src = document.createElement("p");
+  src.className = "task-src";
+  const site = document.createElement("span");
+  site.textContent = info.site || hostOf(info.webpage_url);
+  const sep = document.createElement("span");
+  sep.textContent = "·";
+  sep.style.color = "var(--ink-3)";
+  const fmt = document.createElement("span");
+  fmt.textContent = mode === "audio" ? "MP3" : "MP4";
+  const sep2 = sep.cloneNode(true);
+  const urlEl = document.createElement("span");
+  urlEl.className = "url";
+  urlEl.textContent = shortUrl(info.webpage_url);
+  src.append(site, sep, fmt, sep2, urlEl);
+
+  const status = document.createElement("div");
+  status.className = "task-status num";
+  const stText = document.createElement("span");
+  stText.textContent = "排队中";
+  status.appendChild(stText);
 
   const bar = document.createElement("div");
   bar.className = "task-bar";
@@ -231,65 +394,66 @@ function createTaskRow(taskId, title, thumb, mode) {
   fill.className = "task-bar-fill indeterminate";
   bar.appendChild(fill);
 
-  const msg = document.createElement("p");
-  msg.className = "task-msg";
-  msg.hidden = true;
+  main.append(titleEl, src, status, bar);
 
-  body.append(head, meta, bar, msg);
+  const side = document.createElement("div");
+  side.className = "task-side";
 
-  const actions = document.createElement("div");
-  actions.className = "task-acts";
-
-  card.append(wrap, body, actions);
+  card.append(wrap, main, side);
+  card.addEventListener("click", () => selectTask(taskId));
   taskList.prepend(card);
 
   return {
-    row: card, pill, fill, meta, sizeEl, speedEl, etaEl, msg, actions,
-    url: "", mode, title, running: false,
+    id: taskId, row: card, fill, stText, status, side,
+    title: info.title, thumb: info.thumbnail, duration: info.duration,
+    site: info.site || hostOf(info.webpage_url),
+    url: info.webpage_url, mode,
+    running: false, done: false, error: null,
+    lastSpeed: 0, filename: "", stage: 2,
   };
 }
 
-function setPill(t, cls, text) {
-  t.pill.className = `pill ${cls}`.trim();
-  t.pill.textContent = text;
-}
-
-function clearProgressMeta(t) {
-  t.sizeEl.textContent = "";
-  t.speedEl.textContent = "";
-  t.etaEl.textContent = "";
-}
-
-function setRowError(t, text) {
-  t.row.classList.remove("done");
-  t.running = false;
-  setPill(t, "err", "失败");
-  t.fill.classList.remove("indeterminate");
-  clearProgressMeta(t);
-  t.msg.hidden = false;
-  t.msg.className = "task-msg err";
-  t.msg.textContent = text;
-  setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
-  applyFilter();
-  updateCount();
-}
-
-function setRowActions(t, list) {
-  t.actions.innerHTML = "";
+function setSideActions(t, list) {
+  t.side.innerHTML = "";
   for (const { label, cls, fn, href, download } of list) {
     let el;
     if (href) {
       el = document.createElement("a");
       el.href = href;
       if (download) el.download = download;
+      el.style.textDecoration = "none";
+      el.style.color = "inherit";
     } else {
       el = document.createElement("button");
-      el.addEventListener("click", fn);
+      el.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
     }
-    el.className = `act ${cls || ""}`.trim();
-    el.textContent = label;
-    t.actions.appendChild(el);
+    el.className = `icon-btn ${cls || ""}`.trim();
+    el.innerHTML = label;
+    el.title = { close: "取消", retry: "重试", save: "保存到电脑" }[cls] || "";
+    t.side.appendChild(el);
   }
+}
+
+const ICONS = {
+  close: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  retry: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  save: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>',
+};
+
+function setRowError(t, text) {
+  t.running = false;
+  t.error = text;
+  t.done = false;
+  t.row.classList.remove("done");
+  t.fill.classList.remove("indeterminate");
+  t.stText.textContent = text;
+  t.status.classList.add("err-text");
+  t.lastSpeed = 0;
+  setSideActions(t, [
+    { label: ICONS.retry, cls: "retry", fn: () => retryTask(t) },
+  ]);
+  refreshCounts();
+  if (selectedTaskId === t.id) renderDetail();
 }
 
 async function startDownload() {
@@ -305,16 +469,17 @@ async function startDownload() {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || "启动下载失败");
 
-    const t = createTaskRow(data.task_id, info.title, info.thumbnail, selectedMode);
-    t.url = info.webpage_url;
+    const t = createTaskRow(data.task_id, info, selectedMode);
     tasks.set(data.task_id, t);
-    updateCount();
-    applyFilter();
-    setRowActions(t, [
-      { label: "取消", cls: "danger", fn: () => cancelTask(data.task_id, t) },
-    ]);
     parsePanel.hidden = true;
+    selectedTaskId = data.task_id;
+    setSideActions(t, [
+      { label: ICONS.close, cls: "close danger", fn: () => cancelTask(data.task_id, t) },
+    ]);
+    updateLayout();
     listenProgress(data.task_id, t);
+    refreshCounts();
+    renderDetail();
   } catch (e) {
     setHint(e.message, true);
   } finally {
@@ -325,17 +490,20 @@ async function startDownload() {
 async function cancelTask(taskId, t) {
   try {
     await fetch(`/api/cancel/${taskId}`, { method: "POST" });
-    setPill(t, "", "取消中");
+    t.stText.textContent = "取消中…";
   } catch { /* 忽略，WS 会推送最终状态 */ }
 }
 
 async function retryTask(t) {
-  setPill(t, "", "等待中");
-  t.msg.hidden = true;
-  clearProgressMeta(t);
+  t.error = null;
+  t.cancelled = false;
+  t.stage = 2;
+  t.status.classList.remove("err-text");
+  t.stText.textContent = "排队中";
   t.fill.style.width = "0%";
   t.fill.classList.add("indeterminate");
-  setRowActions(t, []);
+  setSideActions(t, []);
+  refreshCounts();
   try {
     const resp = await fetch("/api/download", {
       method: "POST",
@@ -345,11 +513,13 @@ async function retryTask(t) {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || "启动下载失败");
     tasks.set(data.task_id, t);
-    updateCount();
-    setRowActions(t, [
-      { label: "取消", cls: "danger", fn: () => cancelTask(data.task_id, t) },
+    t.id = data.task_id;
+    if (selectedTaskId) selectedTaskId = data.task_id;
+    setSideActions(t, [
+      { label: ICONS.close, cls: "close danger", fn: () => cancelTask(data.task_id, t) },
     ]);
     listenProgress(data.task_id, t);
+    renderDetail();
   } catch (e) {
     setRowError(t, e.message);
   }
@@ -357,8 +527,6 @@ async function retryTask(t) {
 
 function listenProgress(taskId, t) {
   t.running = true;
-  applyFilter();
-  updateCount();
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/api/ws/${taskId}`);
 
@@ -367,59 +535,189 @@ function listenProgress(taskId, t) {
     if (m.type === "progress") {
       t.fill.classList.remove("indeterminate");
       if (m.percent != null) t.fill.style.width = `${m.percent}%`;
-      setPill(t, "run", m.percent != null ? `${m.percent}%` : "下载中");
-      t.sizeEl.textContent = m.total
+      t.lastSpeed = m.speed || 0;
+      const parts = [];
+      if (m.percent != null) parts.push(`<b class="pct">${m.percent}%</b>`);
+      parts.push(m.total
         ? `${fmtBytes(m.downloaded)} / ${fmtBytes(m.total)}`
-        : `已下载 ${fmtBytes(m.downloaded)}`;
-      t.speedEl.textContent = m.speed ? `${fmtBytes(m.speed)}/s` : "";
-      t.etaEl.textContent = fmtEta(m.eta);
+        : `已下载 ${fmtBytes(m.downloaded)}`);
+      if (m.speed) parts.push(`${fmtBytes(m.speed)}/s`);
+      if (m.eta != null) parts.push(fmtEta(m.eta));
+      t.stText.innerHTML = parts.join("　");
+      refreshCounts();
+      if (selectedTaskId === t.id) renderDetail();
     } else if (m.type === "status") {
       handleStatus(taskId, t, m);
     }
   };
   ws.onerror = () => {
-    if (!t.row.classList.contains("done")) {
-      setRowError(t, "连接中断，请刷新页面或重试");
-    }
+    if (!t.done) setRowError(t, "连接中断，请刷新页面或重试");
   };
 }
 
 function handleStatus(taskId, t, m) {
   if (m.status === "postprocessing") {
-    setPill(t, "proc", "合并转码中");
+    t.stage = 3;
+    t.stText.textContent = "整理成视频文件…";
     t.fill.classList.add("indeterminate");
-    t.speedEl.textContent = "";
-    t.etaEl.textContent = "";
+    t.lastSpeed = 0;
+    refreshCounts();
   } else if (m.status === "done") {
     const displayName = (m.filename || "").replace(/^[0-9a-f]{8}_/, "");
+    t.filename = displayName;
+    t.stage = 4;
     t.row.classList.add("done");
+    t.done = true;
     t.running = false;
+    t.lastSpeed = 0;
     t.fill.classList.remove("indeterminate");
     t.fill.style.width = "100%";
-    setPill(t, "done", "完成");
-    clearProgressMeta(t);
-    t.msg.hidden = true;
-    setRowActions(t, [
+    t.stText.innerHTML = '<b class="pct" style="color:var(--green)">完成</b>';
+    setSideActions(t, [
       {
-        label: "保存到电脑",
-        cls: "primary",
-        href: `/api/file/${taskId}`,
-        download: displayName,
+        label: ICONS.save, cls: "save",
+        href: `/api/file/${taskId}`, download: displayName,
       },
     ]);
-    applyFilter();
-    updateCount();
+    checkDone("c1");
+    refreshCounts();
   } else if (m.status === "cancelled") {
     t.running = false;
+    t.cancelled = true;
+    t.lastSpeed = 0;
     t.fill.classList.remove("indeterminate");
-    setPill(t, "", "已取消");
-    clearProgressMeta(t);
-    setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
-    applyFilter();
-    updateCount();
+    t.stText.textContent = "已取消";
+    setSideActions(t, [
+      { label: ICONS.retry, cls: "retry", fn: () => retryTask(t) },
+    ]);
+    refreshCounts();
   } else if (m.status === "error") {
     setRowError(t, m.error || "未知错误");
   }
+  if (selectedTaskId === t.id) renderDetail();
+}
+
+// ---------- 详情面板 ----------
+
+const STEP_NAMES = ["读取视频信息", "选择画质", "下载视频", "整理成视频文件", "保存到 downloads"];
+
+function selectTask(id) {
+  selectedTaskId = id;
+  document.querySelectorAll(".task").forEach((el) => el.classList.remove("selected"));
+  if (id === "__parse__") {
+    parsePanel.classList.add("selected");
+  } else {
+    const t = tasks.get(id);
+    if (t) t.row.classList.add("selected");
+  }
+  renderDetail();
+}
+
+function findSelected() {
+  if (selectedTaskId === "__parse__" && !parsePanel.hidden) return { kind: "parse" };
+  if (selectedTaskId && tasks.has(selectedTaskId)) return { kind: "task", t: tasks.get(selectedTaskId) };
+  return null;
+}
+
+function renderDetail() {
+  const sel = findSelected();
+  if (!sel) { detail.hidden = true; return; }
+  detail.hidden = false;
+
+  let title, url, thumb, mode, stage, stageSub, acts, fileName, ext;
+
+  if (sel.kind === "parse") {
+    const info = currentInfo;
+    title = info ? info.title : shortUrl(urlInput.value);
+    url = info ? info.webpage_url : urlInput.value;
+    thumb = info ? info.thumbnail : "";
+    mode = selectedMode;
+    if (!info) { stage = 0; stageSub = "正在打开网页…"; }
+    else { stage = 1; stageSub = "点一档清晰度"; }
+    fileName = "读到以后再定";
+    acts = info
+      ? [{ label: "马上开始", cls: "primary", fn: () => startDownload() },
+         { label: "取消", cls: "text", fn: () => { parsePanel.hidden = true; selectedTaskId = null; updateLayout(); refreshCounts(); renderDetail(); } }]
+      : [{ label: "取消", cls: "text", fn: () => { parsePanel.hidden = true; selectedTaskId = null; updateLayout(); refreshCounts(); renderDetail(); } }];
+  } else {
+    const t = sel.t;
+    title = t.title;
+    url = t.url;
+    thumb = t.thumb;
+    mode = t.mode;
+    fileName = t.filename || "下载完成后显示";
+    if (t.error) { stage = t.stage; stageSub = t.error; }
+    else if (t.done) { stage = 4; stageSub = ""; }
+    else if (t.stage === 3) { stage = 3; stageSub = "合并视频和音频"; }
+    else { stage = 2; stageSub = t.stText.textContent || "下载中"; }
+    if (t.done) {
+      acts = [{
+        label: "保存到电脑", cls: "primary",
+        href: `/api/file/${t.id}`, download: t.filename,
+        fn: () => checkDone("c2"),
+      }];
+    } else if (t.error || t.cancelled) {
+      acts = [{ label: "重试", cls: "primary", fn: () => retryTask(t) }];
+    } else {
+      acts = [{ label: "取消", cls: "text", fn: () => cancelTask(t.id, t) }];
+    }
+  }
+
+  dTitle.textContent = title;
+  dLink.textContent = shortUrl(url);
+  dLink.href = url || "#";
+  dPreview.innerHTML = "";
+  if (thumb) {
+    const img = document.createElement("img");
+    img.src = thumb;
+    img.referrerPolicy = "no-referrer";
+    img.alt = "";
+    dPreview.appendChild(img);
+  } else {
+    dPreview.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" opacity=".5"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  }
+
+  dActs.innerHTML = "";
+  for (const a of acts) {
+    let el;
+    if (a.href) {
+      el = document.createElement("a");
+      el.href = a.href;
+      if (a.download) el.download = a.download;
+    } else {
+      el = document.createElement("button");
+    }
+    el.className = `d-btn ${a.cls || ""}`.trim();
+    el.textContent = a.label;
+    if (a.fn) el.addEventListener("click", a.fn);
+    dActs.appendChild(el);
+  }
+
+  ext = mode === "audio" ? "MP3" : "MP4";
+  dExt.textContent = ext;
+  dFileName.textContent = fileName === "读到以后再定" || fileName === "下载完成后显示"
+    ? `${ext} · ${fileName}` : fileName;
+
+  dSteps.innerHTML = "";
+  STEP_NAMES.forEach((name, i) => {
+    const step = document.createElement("div");
+    step.className = "step" + (i < stage ? " ok" : i === stage ? " now" : "");
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    const txt = document.createElement("div");
+    const nm = document.createElement("div");
+    nm.className = "st-name";
+    nm.textContent = name;
+    txt.appendChild(nm);
+    if (i === stage && stageSub) {
+      const sub = document.createElement("div");
+      sub.className = "st-sub";
+      sub.textContent = stageSub;
+      txt.appendChild(sub);
+    }
+    step.append(dot, txt);
+    dSteps.appendChild(step);
+  });
 }
 
 // ---------- 退出程序 ----------
@@ -487,29 +785,50 @@ async function saveSettings() {
 
 // ---------- 剪贴板感应 ----------
 
-// 窗口获得焦点时看一眼剪贴板，是视频链接就自动填入并解析
 window.addEventListener("focus", async () => {
   try {
     const text = (await navigator.clipboard.readText() || "").trim();
     if (!/^https?:\/\/\S+$/i.test(text)) return;
     if (text === urlInput.value.trim()) return;
-    if (!parsePanel.hidden) return; // 有解析结果时不打扰
+    if (!parsePanel.hidden || parsing) return;
     urlInput.value = text;
-    parseUrl();
+    urlInputHero.value = text;
+    parseUrl(text);
   } catch { /* 剪贴板权限被拒等情况，静默忽略 */ }
 });
 
 // ---------- 事件绑定 ----------
 
-parseBtn.addEventListener("click", parseUrl);
+parseBtn.addEventListener("click", () => parseUrl());
+parseBtnHero.addEventListener("click", () => parseUrl(urlInputHero.value));
 urlInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") parseUrl();
 });
-urlInput.addEventListener("paste", () => setTimeout(parseUrl, 0));
-parseClose.addEventListener("click", () => {
-  parsePanel.hidden = true;
+urlInputHero.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") parseUrl(urlInputHero.value);
 });
-startBtn.addEventListener("click", startDownload);
+urlInput.addEventListener("paste", () => setTimeout(() => parseUrl(), 0));
+urlInputHero.addEventListener("paste", () => setTimeout(() => parseUrl(urlInputHero.value), 0));
+document.querySelectorAll(".sample").forEach((s) =>
+  s.addEventListener("click", () => {
+    urlInputHero.value = s.dataset.url;
+    urlInput.value = s.dataset.url;
+    parseUrl(s.dataset.url);
+  })
+);
+parseClose.addEventListener("click", (e) => {
+  e.stopPropagation();
+  parsePanel.hidden = true;
+  if (selectedTaskId === "__parse__") selectedTaskId = null;
+  updateLayout();
+  refreshCounts();
+  renderDetail();
+});
+parsePanel.addEventListener("click", () => selectTask("__parse__"));
+startBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  startDownload();
+});
 quitBtn.addEventListener("click", openQuitModal);
 quitCancel.addEventListener("click", () => {
   quitOverlay.hidden = true;
@@ -536,4 +855,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-updateCount();
+renderChecklist();
+updateLayout();
+refreshCounts();
