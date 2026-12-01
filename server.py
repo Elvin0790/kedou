@@ -53,6 +53,12 @@ DL_DIR = BASE_DIR / "downloads"
 DL_DIR.mkdir(exist_ok=True)
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
+# 成品文件的扩展名（区分主文件和字幕等附属文件）
+MEDIA_EXT = {
+    ".mp4", ".mkv", ".webm", ".mov", ".avi",
+    ".mp3", ".m4a", ".flac", ".aac", ".opus", ".wav", ".ogg",
+}
+
 # 用户配置（代理等），保存在 exe 旁边的 config.json
 CONFIG_PATH = BASE_DIR / "config.json"
 
@@ -67,12 +73,17 @@ def load_config() -> dict:
         return {"proxy": ""}
 
 
-def save_config(proxy: str):
+def save_config(proxy: str, cookies_browser: str = ""):
     import json
 
     try:
         CONFIG_PATH.write_text(
-            json.dumps({"proxy": proxy}, ensure_ascii=False, indent=2), "utf-8"
+            json.dumps(
+                {"proxy": proxy, "cookies_browser": cookies_browser},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            "utf-8",
         )
     except OSError:
         pass
@@ -267,6 +278,10 @@ def build_opts(task: dict, req: DLReq) -> dict:
     }
     if get_proxy():
         opts["proxy"] = get_proxy()
+    # 从浏览器读取登录状态（可选）：解决 YouTube 反爬、会员/登录内容、B站字幕
+    browser = (load_config().get("cookies_browser") or "").strip()
+    if browser:
+        opts["cookiesfrombrowser"] = (browser,)
     if req.mode == "audio":
         opts["format"] = "bestaudio/best"
         opts["postprocessors"] = [
@@ -290,6 +305,12 @@ def build_opts(task: dict, req: DLReq) -> dict:
             f"/bestvideo[height<={h}]+bestaudio"
             f"/best[height<={h}][ext=mp4]/best[height<={h}]/best"
         )
+    if req.mode != "audio":
+        # 字幕一并抓取：官方字幕 + AI 字幕，统一转成 SRT
+        opts["writesubtitles"] = True
+        opts["writeautomaticsub"] = True
+        opts["subtitleslangs"] = ["zh.*", "en"]
+        opts["convertsubs"] = "srt"
     return opts
 
 
@@ -338,15 +359,20 @@ def run_download(task: dict, req: DLReq):
             for f in sorted(
                 DL_DIR.glob(tid8 + "_*"), key=lambda p: p.stat().st_mtime
             )
-            if f.suffix not in (".part", ".ytdl")
+            if f.suffix.lower() in MEDIA_EXT
         ]
         if not files:
             raise RuntimeError("未找到下载完成的文件")
+        sub_files = [
+            f.name for f in DL_DIR.glob(tid8 + "_*") if f.suffix.lower() == ".srt"
+        ]
+        task["sub_files"] = sub_files
         task["file"] = files[-1].name
         task["status"] = "done"
         broadcast(
             task,
-            {"type": "status", "status": "done", "filename": files[-1].name},
+            {"type": "status", "status": "done", "filename": files[-1].name,
+             "has_sub": bool(sub_files)},
         )
     except DownloadCancelled:
         task["status"] = "cancelled"
@@ -403,12 +429,15 @@ async def api_status():
 
 class ConfigReq(BaseModel):
     proxy: str = ""
+    cookies_browser: str = ""
 
 
 @app.get("/api/config")
 async def api_get_config():
+    cfg = load_config()
     return {
-        "proxy": (load_config().get("proxy") or "").strip(),
+        "proxy": (cfg.get("proxy") or "").strip(),
+        "cookies_browser": (cfg.get("cookies_browser") or "").strip(),
         "system_proxy": detect_system_proxy(),
     }
 
@@ -416,8 +445,11 @@ async def api_get_config():
 @app.post("/api/config")
 async def api_set_config(req: ConfigReq):
     proxy = req.proxy.strip()
-    save_config(proxy)
-    return {"ok": True, "proxy": proxy}
+    browser = req.cookies_browser.strip().lower()
+    if browser not in ("", "edge", "chrome", "firefox", "safari", "brave", "opera"):
+        raise HTTPException(400, "不支持的浏览器")
+    save_config(proxy, browser)
+    return {"ok": True, "proxy": proxy, "cookies_browser": browser}
 
 
 @app.post("/api/shutdown")
@@ -469,6 +501,18 @@ async def api_file(task_id: str):
     # 去掉文件名前缀的任务 id
     display_name = task["file"].split("_", 1)[-1]
     return FileResponse(path, filename=display_name)
+
+
+@app.get("/api/sub/{task_id}")
+async def api_sub(task_id: str):
+    task = TASKS.get(task_id)
+    subs = (task or {}).get("sub_files") or []
+    if not subs:
+        raise HTTPException(404, "没有字幕文件")
+    path = DL_DIR / subs[0]
+    if not path.exists():
+        raise HTTPException(404, "文件已被清理")
+    return FileResponse(path, filename=subs[0].split("_", 1)[-1])
 
 
 app.mount("/", StaticFiles(directory=APP_DIR, html=True), name="app")

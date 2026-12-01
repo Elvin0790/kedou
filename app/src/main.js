@@ -572,7 +572,10 @@ function handleStatus(taskId, t, m) {
     t.lastSpeed = 0;
     t.fill.classList.remove("indeterminate");
     t.fill.style.width = "100%";
-    t.stText.innerHTML = '<b class="pct" style="color:var(--green)">完成</b>';
+    t.hasSub = !!m.has_sub;
+    t.stText.innerHTML =
+      `<b class="pct" style="color:var(--green)">完成</b>` +
+      (t.hasSub ? '<span>· 字幕已保存</span>' : "");
     setSideActions(t, [
       {
         label: ICONS.save, cls: "save",
@@ -666,6 +669,9 @@ function renderDetail() {
         href: `/api/file/${t.id}`, download: t.filename,
         fn: () => checkDone("c2"),
       }];
+      if (t.hasSub) {
+        acts.push({ label: "下载字幕", href: `/api/sub/${t.id}` });
+      }
     } else if (t.error || t.cancelled) {
       acts = [{ label: "重试", cls: "primary", fn: () => retryTask(t) }];
     } else {
@@ -764,6 +770,7 @@ async function openSettings() {
     const resp = await fetch("/api/config");
     const data = await resp.json();
     proxyInput.value = data.proxy || "";
+    $("cookieBrowser").value = data.cookies_browser || "";
     const tip = $("proxyTip");
     if (data.system_proxy) {
       tip.textContent = `已检测到系统代理 ${data.system_proxy}，留空即自动使用；手动填写则覆盖系统代理。`;
@@ -781,11 +788,14 @@ async function saveSettings() {
     const resp = await fetch("/api/config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proxy: proxyInput.value.trim() }),
+      body: JSON.stringify({
+        proxy: proxyInput.value.trim(),
+        cookies_browser: $("cookieBrowser").value,
+      }),
     });
     if (!resp.ok) throw new Error("save failed");
     settingsOverlay.hidden = true;
-    setHint(proxyInput.value.trim() ? "代理已保存，立即生效" : "已保存，跟随系统代理");
+    setHint("设置已保存，立即生效");
   } catch {
     setHint("设置保存失败，请重试", true);
   } finally {

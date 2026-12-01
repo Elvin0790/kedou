@@ -398,13 +398,13 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .m-btn.primary:hover{background:#000}
 .field{margin-top:18px}
 .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
-.field input{
+.field input,.field select{
   width:100%;border:1px solid var(--line);border-radius:9px;
   padding:9px 12px;font:inherit;font-size:13px;
   background:var(--card);color:var(--ink);
   transition:border-color .15s ease-out;
 }
-.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .field .tip{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.6}
 
 [hidden]{display:none!important}
@@ -575,6 +575,17 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <label for="proxyInput">网络代理</label>
       <input id="proxyInput" type="text" placeholder="http://127.0.0.1:7890" autocomplete="off" spellcheck="false">
       <p class="tip" id="proxyTip">访问 YouTube、X 等海外站点时填写，留空表示跟随系统代理。常见默认端口：v2ray 填 http://127.0.0.1:10808，Clash 填 http://127.0.0.1:7890，Shadowsocks 填 socks5://127.0.0.1:1080，端口以你的软件设置为准。保存后立即生效。</p>
+    </div>
+    <div class="field">
+      <label for="cookieBrowser">浏览器登录状态</label>
+      <select id="cookieBrowser">
+        <option value="">不使用</option>
+        <option value="edge">Edge</option>
+        <option value="chrome">Chrome</option>
+        <option value="firefox">Firefox</option>
+        <option value="brave">Brave</option>
+      </select>
+      <p class="tip">遇到「需要登录」「确认不是机器人」或想下会员清晰度、B 站字幕时，选择你日常登录视频站的浏览器。读取前请完全退出该浏览器（任务栏右下角图标也要退）。</p>
     </div>
     <div class="modal-actions">
       <button class="m-btn" id="settingsCancel">取消</button>
