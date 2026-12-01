@@ -45,7 +45,7 @@ jobs:
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
           ${WINFLAG}
-          --name "蝌蚪"
+          --name "Tadpole"
           --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg
           --add-data "app${{ matrix.sep }}app"
           launcher.py
@@ -57,9 +57,9 @@ jobs:
         shell: bash
         run: |
           if [ "${{ matrix.platform }}" = "windows" ]; then
-            mv "dist/蝌蚪.exe" "dist/${{ matrix.artifact }}"
+            mv "dist/Tadpole.exe" "dist/${{ matrix.artifact }}"
           else
-            mv "dist/蝌蚪" "dist/${{ matrix.artifact }}"
+            mv "dist/Tadpole" "dist/${{ matrix.artifact }}"
             chmod +x "dist/${{ matrix.artifact }}"
           fi
 

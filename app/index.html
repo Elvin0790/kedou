@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>蝌蚪</title>
+<title>Tadpole</title>
 <style>
 :root{
   /* 明亮视频站风格：白侧栏 + B 站蓝 */
@@ -324,9 +324,9 @@ button:disabled{cursor:not-allowed;opacity:.45}
   transform:translateY(-1px);
 }
 .site-ico{
-  width:26px;height:26px;border-radius:8px;flex:none;
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;font-size:12px;font-weight:700;
+  width:26px;height:26px;border-radius:7px;flex:none;
+  object-fit:cover;background:#fff;
+  box-shadow:0 0 0 1px rgba(20,22,26,.07);
 }
 .site-name{font-size:12.5px;color:var(--ink-2);font-weight:500;white-space:nowrap}
 
@@ -458,7 +458,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 <aside class="sidebar">
   <div class="logo-row">
     <div class="logo-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="8.5" r="5.2" fill="#fff"/><path d="M13.2 12.2c3.2 1.6 4.4 3.7 3.9 5.9-.4 1.7-2 2.7-3.8 2.7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-    <span class="logo-name">蝌蚪</span>
+    <span class="logo-name">Tadpole</span>
   </div>
 
   <button class="nav-item active">
@@ -526,34 +526,34 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <p class="hero-sites-title">不知道下什么？去这些站点逛逛热门</p>
       <div class="site-grid">
         <a class="site-chip" href="https://www.bilibili.com/v/popular/all" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#00A1D6">B</span><span class="site-name">哔哩哔哩</span>
+          <img class="site-ico" src="icons/bilibili.png" alt=""><span class="site-name">哔哩哔哩</span>
         </a>
         <a class="site-chip" href="https://www.youtube.com/feed/trending" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#FF0033">Y</span><span class="site-name">YouTube</span>
+          <img class="site-ico" src="icons/youtube.png" alt=""><span class="site-name">YouTube</span>
         </a>
         <a class="site-chip" href="https://www.douyin.com/hot" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#161823">抖</span><span class="site-name">抖音</span>
+          <img class="site-ico" src="icons/douyin.png" alt=""><span class="site-name">抖音</span>
         </a>
         <a class="site-chip" href="https://x.com/explore" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#0F1419">X</span><span class="site-name">X</span>
+          <img class="site-ico" src="icons/x.png" alt=""><span class="site-name">X</span>
         </a>
         <a class="site-chip" href="https://www.tiktok.com/explore" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#25F4EE;color:#161823">T</span><span class="site-name">TikTok</span>
+          <img class="site-ico" src="icons/tiktok.png" alt=""><span class="site-name">TikTok</span>
         </a>
         <a class="site-chip" href="https://s.weibo.com/top/summary" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#E6162D">微</span><span class="site-name">微博</span>
+          <img class="site-ico" src="icons/weibo.png" alt=""><span class="site-name">微博</span>
         </a>
         <a class="site-chip" href="https://www.ixigua.com" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#FF6A00">西</span><span class="site-name">西瓜视频</span>
+          <img class="site-ico" src="icons/ixigua.png" alt=""><span class="site-name">西瓜视频</span>
         </a>
         <a class="site-chip" href="https://www.instagram.com/explore" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)">I</span><span class="site-name">Instagram</span>
+          <img class="site-ico" src="icons/instagram.png" alt=""><span class="site-name">Instagram</span>
         </a>
         <a class="site-chip" href="https://www.twitch.tv/directory" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#9146FF">Tw</span><span class="site-name">Twitch</span>
+          <img class="site-ico" src="icons/twitch.png" alt=""><span class="site-name">Twitch</span>
         </a>
         <a class="site-chip" href="https://vimeo.com/watch" target="_blank" rel="noopener">
-          <span class="site-ico" style="background:#1AB7EA">V</span><span class="site-name">Vimeo</span>
+          <img class="site-ico" src="icons/vimeo.png" alt=""><span class="site-name">Vimeo</span>
         </a>
       </div>
     </div>
@@ -662,7 +662,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 <!-- 退出确认 -->
 <div class="overlay" id="quitOverlay" hidden>
   <div class="modal" role="dialog" aria-labelledby="quitTitle">
-    <h3 id="quitTitle">退出蝌蚪？</h3>
+    <h3 id="quitTitle">退出 Tadpole？</h3>
     <p class="m-sub" id="quitText">进行中的下载任务将被中断。</p>
     <div class="modal-actions">
       <button class="m-btn" id="quitCancel">取消</button>

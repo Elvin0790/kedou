@@ -183,7 +183,7 @@ def friendly_error(msg: str) -> str:
     """把下载引擎的英文报错翻译成人话，并给出下一步建议。"""
     m = msg.lower()
     if "sign in" in m or "login" in m or "cookies" in m or "members only" in m:
-        return "这个视频需要登录账号才能下载（可能是会员专属内容），蝌蚪暂时不支持登录态下载"
+        return "这个视频需要登录账号才能下载（可能是会员专属内容），Tadpole 暂时不支持登录态下载"
     if "private" in m:
         return "这是私密视频，只有发布者授权的观众才能观看，无法下载"
     if "drm" in m:
