@@ -6,21 +6,26 @@
 <title>蝌蚪</title>
 <style>
 :root{
-  /* 暖灰桌面应用风格 */
-  --bg: #f0efec;
-  --sidebar: #e9e7e3;
+  /* 墨黑侧栏 + 纸白主区 + 青玉点缀 */
+  --bg: #f4f4f2;
+  --sidebar: #16181d;
+  --side-ink: #b9bdc7;
+  --side-ink-dim: rgba(255,255,255,.42);
   --card: #ffffff;
-  --line: #e4e2de;
-  --line-soft: #edecea;
-  --ink: #1d1d1f;
-  --ink-2: #6e6e73;
-  --ink-3: #8e8e93;
-  --accent: #0071e3;
-  --accent-hover: #0060c7;
-  --green: #248a3d;
-  --red: #d70015;
-  --shadow-card: 0 1px 2px rgba(0,0,0,.04);
-  --shadow-pop: 0 4px 24px rgba(0,0,0,.10);
+  --line: #e8e8e5;
+  --line-soft: #efefec;
+  --ink: #191b1f;
+  --ink-2: #62666d;
+  --ink-3: #9a9ea6;
+  --accent: #0d9488;
+  --accent-hover: #0b8276;
+  --accent-soft: rgba(13,148,136,.10);
+  --accent-grad: linear-gradient(90deg, #0d9488, #2dd4bf);
+  --green: #16a34a;
+  --red: #dc2626;
+  --shadow-card: 0 1px 2px rgba(20,22,26,.05);
+  --shadow-lift: 0 6px 20px rgba(20,22,26,.09);
+  --shadow-pop: 0 8px 32px rgba(20,22,26,.12);
   --sans: -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;
   --mono: ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
 }
@@ -38,7 +43,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:var(--mono)}
 
-/* ---------- 左侧栏 ---------- */
+/* ---------- 左侧栏（墨黑） ---------- */
 .sidebar{
   width:228px;flex:none;background:var(--sidebar);
   display:flex;flex-direction:column;padding:14px 10px 10px;
@@ -48,71 +53,73 @@ button:disabled{cursor:not-allowed;opacity:.45}
   display:flex;align-items:center;gap:9px;padding:4px 8px 16px;
 }
 .logo-badge{
-  width:26px;height:26px;border-radius:7px;background:#1d1d1f;color:#fff;
+  width:26px;height:26px;border-radius:8px;flex:none;
+  background:linear-gradient(135deg,#0d9488,#14b8a6);
   display:flex;align-items:center;justify-content:center;
-  font-size:14px;font-weight:700;flex:none;
+  box-shadow:0 2px 8px rgba(13,148,136,.35);
 }
-.logo-name{font-size:17px;font-weight:700;letter-spacing:.01em}
+.logo-name{font-size:17px;font-weight:700;letter-spacing:.06em;color:#f2f3f5}
 .nav-item{
   display:flex;align-items:center;gap:8px;
   padding:6px 9px;border-radius:8px;
-  font-size:13.5px;font-weight:500;color:var(--ink);
-  width:100%;text-align:left;transition:background .12s ease-out;
+  font-size:13.5px;font-weight:500;color:var(--side-ink);
+  width:100%;text-align:left;transition:all .15s ease-out;
 }
-.nav-item:hover{background:rgba(0,0,0,.05)}
-.nav-item.active{background:rgba(0,0,0,.08);font-weight:600}
-.nav-item svg{flex:none;color:var(--ink-2)}
-.nav-item.active svg{color:var(--ink)}
-.nav-count{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:400}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#f2f3f5}
+.nav-item.active{background:rgba(255,255,255,.10);color:#fff;font-weight:600}
+.nav-item svg{flex:none;color:var(--side-ink-dim)}
+.nav-item.active svg{color:#2dd4bf}
+.nav-count{margin-left:auto;font-size:12px;color:var(--side-ink-dim);font-weight:400}
 
 .side-label{
-  font-size:12px;color:var(--ink-3);padding:16px 9px 4px;
+  font-size:12px;color:var(--side-ink-dim);padding:16px 9px 4px;
   display:flex;align-items:center;justify-content:space-between;
 }
 .side-list{display:flex;flex-direction:column}
 .side-task{
   display:flex;align-items:center;gap:8px;
-  padding:5px 9px;border-radius:7px;font-size:13px;color:var(--ink);
-  width:100%;text-align:left;transition:background .12s ease-out;
+  padding:5px 9px;border-radius:7px;font-size:13px;color:var(--side-ink);
+  width:100%;text-align:left;transition:all .15s ease-out;
 }
-.side-task:hover{background:rgba(0,0,0,.05)}
+.side-task:hover{background:rgba(255,255,255,.06);color:#f2f3f5}
 .side-task span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ring{
   width:14px;height:14px;border-radius:50%;flex:none;
-  border:2px solid var(--ink-3);opacity:.5;
+  border:2px solid var(--side-ink-dim);
 }
-.ring.run{border-color:var(--accent);border-top-color:transparent;opacity:1;animation:spin 1s linear infinite}
+.ring.run{border-color:#2dd4bf;border-top-color:transparent;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.side-empty{font-size:12px;color:var(--ink-3);padding:2px 9px;line-height:1.55}
+.side-empty{font-size:12px;color:var(--side-ink-dim);padding:2px 9px;line-height:1.55}
 
-/* 上手清单 */
+/* 上手清单（深色玻璃卡片） */
 .checklist{
-  margin-top:auto;background:var(--card);border-radius:14px;
-  padding:11px 12px;box-shadow:var(--shadow-card);
+  margin-top:auto;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:11px 12px;
 }
 .checklist-head{
   display:flex;align-items:center;gap:8px;
-  font-size:13px;font-weight:600;margin-bottom:7px;
+  font-size:13px;font-weight:600;margin-bottom:7px;color:#f2f3f5;
 }
-.checklist-head .progress{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:400}
-.checklist-head button{color:var(--ink-3);font-size:14px;padding:2px 5px;border-radius:6px}
-.checklist-head button:hover{background:var(--bg);color:var(--ink)}
+.checklist-head .progress{margin-left:auto;font-size:12px;color:var(--side-ink-dim);font-weight:400}
+.checklist-head button{color:var(--side-ink-dim);font-size:14px;padding:2px 5px;border-radius:6px}
+.checklist-head button:hover{background:rgba(255,255,255,.08);color:#fff}
 .check-item{
   display:flex;align-items:center;gap:9px;padding:4px 0;
-  font-size:13px;color:var(--ink);
+  font-size:13px;color:var(--side-ink);
 }
 .check-item .box{
   width:16px;height:16px;border-radius:50%;flex:none;
-  border:1.5px solid var(--ink-3);opacity:.55;
+  border:1.5px solid var(--side-ink-dim);
   display:flex;align-items:center;justify-content:center;
 }
 .check-item .box svg{display:none}
-.check-item.done{color:var(--ink-3)}
-.check-item.done .box{border-color:var(--ink);background:var(--ink);opacity:1}
-.check-item.done .box svg{display:block;color:#fff}
+.check-item.done{color:var(--side-ink-dim)}
+.check-item.done .box{border-color:#2dd4bf;background:#2dd4bf}
+.check-item.done .box svg{display:block;color:#16181d}
 
 .sidebar-foot{padding-top:10px;display:flex;flex-direction:column;gap:1px}
-.sidebar-foot .nav-item{font-size:13px;color:var(--ink-2)}
+.sidebar-foot .nav-item{font-size:13px}
 
 /* ---------- 主区大卡片 ---------- */
 .main{
@@ -131,7 +138,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .topbar h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
 .topbar .sub{font-size:13px;color:var(--ink-3)}
 .seg{
-  margin-left:auto;display:flex;background:rgba(0,0,0,.06);
+  margin-left:auto;display:flex;background:rgba(20,22,26,.05);
   border-radius:10px;padding:2px;gap:2px;
 }
 .seg button{
@@ -141,10 +148,10 @@ button:disabled{cursor:not-allowed;opacity:.45}
 }
 .seg button .n{
   font-size:11px;color:var(--ink-3);
-  background:rgba(0,0,0,.07);border-radius:99px;padding:0 6px;
+  background:rgba(20,22,26,.06);border-radius:99px;padding:0 6px;
 }
-.seg button.active{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.seg button.active .n{background:rgba(0,0,0,.06)}
+.seg button.active{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(20,22,26,.12)}
+.seg button.active .n{background:var(--accent-soft);color:var(--accent)}
 
 /* 任务列表 */
 .scroll{flex:1;overflow-y:auto;padding:6px 20px 130px}
@@ -152,25 +159,26 @@ button:disabled{cursor:not-allowed;opacity:.45}
 /* 任务卡片 */
 .task{
   background:var(--card);border:1px solid var(--line);
-  border-radius:16px;box-shadow:var(--shadow-card);
+  border-radius:14px;box-shadow:var(--shadow-card);
   padding:16px 18px;margin-bottom:14px;
   display:flex;gap:16px;cursor:pointer;
-  transition:border-color .15s ease-out;
+  transition:border-color .15s ease-out,box-shadow .15s ease-out,transform .15s ease-out;
 }
-.task:hover{border-color:#d6d4d0}
-.task.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,113,227,.12)}
+.task:hover{border-color:#dcdad6;box-shadow:var(--shadow-lift);transform:translateY(-1px)}
+.task.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .thumb-wrap{
   position:relative;width:220px;aspect-ratio:16/9;flex:none;
   border-radius:10px;overflow:hidden;background:#f0efec;
   display:flex;align-items:center;justify-content:center;
 }
-.thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease-out}
+.task:hover .thumb-wrap img{transform:scale(1.03)}
 .thumb-wrap .ph{color:var(--ink-3);opacity:.6}
 .duration-badge{
   position:absolute;right:6px;bottom:6px;
-  background:rgba(0,0,0,.75);color:#fff;
+  background:rgba(15,17,20,.78);color:#fff;
   font-size:11px;font-weight:500;padding:1px 6px;border-radius:5px;
-  font-variant-numeric:tabular-nums;
+  font-variant-numeric:tabular-nums;backdrop-filter:blur(4px);
 }
 .task-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .task-title{
@@ -201,15 +209,15 @@ button:disabled{cursor:not-allowed;opacity:.45}
 }
 .chip .sz{
   font-size:11px;color:var(--ink-2);font-weight:500;
-  background:rgba(0,0,0,.06);border-radius:6px;padding:1px 6px;
+  background:rgba(20,22,26,.05);border-radius:6px;padding:1px 6px;
   font-variant-numeric:tabular-nums;
 }
-.chip:hover{background:rgba(0,0,0,.05)}
+.chip:hover{background:rgba(20,22,26,.04)}
 .chip.active{
   background:var(--card);color:var(--ink);font-weight:600;
-  box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.08);
+  box-shadow:0 0 0 1.5px var(--accent),0 1px 4px rgba(13,148,136,.18);
 }
-.chip.active .sz{background:rgba(0,0,0,.07);color:var(--ink)}
+.chip.active .sz{background:var(--accent-soft);color:var(--accent)}
 
 /* 任务状态行 */
 .task-status{
@@ -217,15 +225,15 @@ button:disabled{cursor:not-allowed;opacity:.45}
   font-size:13px;color:var(--ink-2);margin-top:2px;
 }
 .task-status .pct{font-size:14px;font-weight:600;color:var(--ink)}
-.task-status .hint-act{color:var(--accent);font-weight:500}
+.task-status .hint-act{color:var(--accent);font-weight:600}
 .task-status .hint-act:hover{text-decoration:underline}
 .task-status.err-text{color:var(--red)}
 .task-bar{
-  height:4px;border-radius:99px;background:rgba(0,0,0,.08);
+  height:4px;border-radius:99px;background:rgba(20,22,26,.07);
   margin-top:8px;overflow:hidden;
 }
 .task-bar-fill{
-  height:100%;width:0%;border-radius:99px;background:var(--accent);
+  height:100%;width:0%;border-radius:99px;background:var(--accent-grad);
   transition:width .25s ease-out;
 }
 .task.done .task-bar-fill{background:var(--green)}
@@ -238,7 +246,9 @@ button:disabled{cursor:not-allowed;opacity:.45}
   background:var(--card);border:1px solid var(--line);
   border-radius:18px;box-shadow:var(--shadow-pop);
   padding:6px 8px 6px 0;z-index:5;
+  transition:border-color .2s ease-out,box-shadow .2s ease-out;
 }
+.dock:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow-pop)}
 .dock-input{
   width:100%;border:none;background:transparent;
   font:inherit;font-size:14.5px;color:var(--ink);
@@ -249,26 +259,15 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .dock-foot{
   display:flex;align-items:center;gap:10px;padding:0 8px 4px;
 }
-.dock-foot .plus{
-  width:28px;height:28px;border-radius:8px;color:var(--ink-2);
-  display:flex;align-items:center;justify-content:center;
-}
-.dock-foot .plus:hover{background:var(--bg)}
 .dock-tip{font-size:12px;color:var(--ink-3)}
 .dock-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.dock-fmt{
-  display:flex;align-items:center;gap:5px;
-  font-size:12.5px;color:var(--ink-2);font-weight:500;
-  padding:5px 10px;border-radius:8px;
-}
-.dock-fmt:hover{background:var(--bg)}
 .send-btn{
   width:32px;height:32px;border-radius:50%;flex:none;
-  background:rgba(0,0,0,.08);color:var(--ink-3);
+  background:rgba(20,22,26,.07);color:var(--ink-3);
   display:flex;align-items:center;justify-content:center;
-  transition:all .15s ease-out;
+  transition:all .18s ease-out;
 }
-.send-btn.ready{background:var(--accent);color:#fff}
+.send-btn.ready{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.35)}
 .send-btn.ready:hover{background:var(--accent-hover)}
 
 /* ---------- 空状态（主区居中） ---------- */
@@ -277,7 +276,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
   align-items:center;justify-content:center;
   padding:40px 24px 90px;text-align:center;
 }
-.hero .logo-badge{width:52px;height:52px;border-radius:14px;font-size:27px;margin-bottom:22px}
+.hero .logo-badge{width:54px;height:54px;border-radius:15px;margin-bottom:22px}
 .hero h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
 .hero .sub{font-size:14px;color:var(--ink-2);margin-bottom:34px}
 .hero-dock{
@@ -287,17 +286,17 @@ button:disabled{cursor:not-allowed;opacity:.45}
   padding:4px 8px 6px 0;text-align:left;
   transition:box-shadow .2s ease-out,border-color .2s ease-out;
 }
-.hero-dock:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,113,227,.15),var(--shadow-pop)}
+.hero-dock:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow-pop)}
 .hero-samples{
   display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap;
 }
 .sample{
   display:flex;align-items:center;gap:6px;
   font-size:12.5px;color:var(--ink-2);
-  background:rgba(0,0,0,.05);border-radius:99px;padding:5px 13px;
-  transition:background .12s ease-out;
+  background:rgba(20,22,26,.045);border-radius:99px;padding:5px 13px;
+  transition:all .15s ease-out;
 }
-.sample:hover{background:rgba(0,0,0,.09);color:var(--ink)}
+.sample:hover{background:var(--accent-soft);color:var(--accent)}
 .hero-note{margin-top:22px;font-size:12.5px;color:var(--ink-3)}
 
 /* ---------- 右侧详情面板 ---------- */
@@ -320,7 +319,6 @@ button:disabled{cursor:not-allowed;opacity:.45}
 }
 .detail .d-link:hover{text-decoration:underline}
 .d-acts{display:flex;gap:8px;margin-bottom:6px;align-items:center}
-.d-acts .spacer{flex:1}
 .d-btn{
   display:inline-flex;align-items:center;gap:5px;
   font-size:12.5px;font-weight:500;color:var(--ink-2);
@@ -376,13 +374,14 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
 /* ---------- 弹窗 ---------- */
 .overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,.28);
+  position:fixed;inset:0;background:rgba(20,22,26,.32);
+  backdrop-filter:blur(3px);
   display:flex;align-items:center;justify-content:center;padding:20px;
   z-index:20;
 }
 .modal{
   background:var(--card);border-radius:20px;
-  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  box-shadow:0 20px 60px rgba(20,22,26,.28);
   padding:26px;max-width:430px;width:100%;
   max-height:85dvh;overflow-y:auto;
 }
@@ -394,7 +393,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
   border:1px solid var(--line);background:var(--card);color:var(--ink);
 }
 .m-btn:hover{background:var(--bg)}
-.m-btn.primary{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.m-btn.primary{background:#191b1f;border-color:#191b1f;color:#fff}
 .m-btn.primary:hover{background:#000}
 .field{margin-top:18px}
 .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
@@ -404,7 +403,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
   background:var(--card);color:var(--ink);
   transition:border-color .15s ease-out;
 }
-.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,113,227,.12)}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .field .tip{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.6}
 
 [hidden]{display:none!important}
@@ -427,7 +426,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 <!-- 左侧栏 -->
 <aside class="sidebar">
   <div class="logo-row">
-    <div class="logo-badge">蝌</div>
+    <div class="logo-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="8.5" r="5.2" fill="#fff"/><path d="M13.2 12.2c3.2 1.6 4.4 3.7 3.9 5.9-.4 1.7-2 2.7-3.8 2.7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
     <span class="logo-name">蝌蚪</span>
   </div>
 
@@ -473,7 +472,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
   <!-- 空状态 -->
   <div class="hero" id="hero">
-    <div class="logo-badge">蝌</div>
+    <div class="logo-badge"><svg width="31" height="31" viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="8.5" r="5.2" fill="#fff"/><path d="M13.2 12.2c3.2 1.6 4.4 3.7 3.9 5.9-.4 1.7-2 2.7-3.8 2.7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
     <h2>粘贴链接，开始下载</h2>
     <p class="sub">YouTube、B 站、X、抖音等上千个网站都可以</p>
     <div class="hero-dock">

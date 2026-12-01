@@ -580,6 +580,16 @@ function handleStatus(taskId, t, m) {
       },
     ]);
     checkDone("c1");
+    // 正在「进行中」段且没有别的进行中任务时，自动切到「已完成」，免得文件"消失"
+    if (currentFilter === "run") {
+      const stillRunning = [...new Set(tasks.values())].some((x) => taskGroup(x) === "run");
+      if (!stillRunning && parsePanel.hidden) {
+        currentFilter = "done";
+        segTabs.querySelectorAll("button").forEach((b) =>
+          b.classList.toggle("active", b.dataset.filter === "done")
+        );
+      }
+    }
     refreshCounts();
   } else if (m.status === "cancelled") {
     t.running = false;
