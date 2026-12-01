@@ -1,4 +1,4 @@
-// 视频下载器前端逻辑（简约大气版：居中轴线 + 发丝线任务列表）
+// 蝌蚪前端逻辑（桌面应用风格：侧边栏 + 卡片任务列表）
 
 const $ = (id) => document.getElementById(id);
 
@@ -8,13 +8,16 @@ const parseHint = $("parseHint");
 const parsePanel = $("parsePanel");
 const parseClose = $("parseClose");
 const parseThumb = $("parseThumb");
+const parseDuration = $("parseDuration");
 const parseTitle = $("parseTitle");
 const parseMeta = $("parseMeta");
 const qualityChips = $("qualityChips");
 const startBtn = $("startBtn");
 const taskList = $("taskList");
 const tasksCount = $("tasksCount");
+const navCount = $("navCount");
 const emptyState = $("emptyState");
+const segTabs = $("segTabs");
 const quitBtn = $("quitBtn");
 const quitOverlay = $("quitOverlay");
 const quitText = $("quitText");
@@ -28,6 +31,7 @@ const settingsSave = $("settingsSave");
 
 let currentInfo = null;   // 当前解析结果
 let selectedMode = "best";
+let currentFilter = "all"; // 分段筛选：all / run / done
 const tasks = new Map();  // taskId -> rowState
 
 // ---------- 工具 ----------
@@ -60,9 +64,36 @@ function modeLabel(mode) {
 
 function updateCount() {
   const n = tasks.size;
-  tasksCount.textContent = n > 0 ? `${n} 个任务` : "暂无任务";
+  tasksCount.textContent = n > 0 ? `${n} 个任务` : "";
   emptyState.hidden = n > 0;
+  const running = [...tasks.values()].filter((t) => t.running).length;
+  navCount.hidden = running === 0;
+  navCount.textContent = running;
 }
+
+// ---------- 分段筛选 ----------
+
+function matchFilter(t) {
+  if (currentFilter === "all") return true;
+  if (currentFilter === "run") return t.running;
+  return t.row.classList.contains("done");
+}
+
+function applyFilter() {
+  for (const t of new Set(tasks.values())) {
+    t.row.style.display = matchFilter(t) ? "" : "none";
+  }
+}
+
+segTabs.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-filter]");
+  if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  segTabs.querySelectorAll("button").forEach((b) =>
+    b.classList.toggle("active", b === btn)
+  );
+  applyFilter();
+});
 
 // ---------- 解析 ----------
 
@@ -92,38 +123,56 @@ async function parseUrl() {
     setHint(e.message || "解析失败，请检查链接是否有效", true);
   } finally {
     parseBtn.disabled = false;
-    parseBtn.textContent = "解析链接";
+    parseBtn.textContent = "解析";
   }
 }
 
 function renderParsePanel(info) {
   parseTitle.textContent = info.title;
-  parseMeta.textContent = [info.site, info.uploader, info.duration]
-    .filter(Boolean)
-    .join(" · ");
+  parseMeta.textContent = [info.site, info.uploader].filter(Boolean).join(" · ");
+  const wrap = parseThumb.closest(".thumb-wrap");
   if (info.thumbnail) {
     parseThumb.src = info.thumbnail;
-    parseThumb.hidden = false;
+    wrap.hidden = false;
   } else {
-    parseThumb.hidden = true;
+    wrap.hidden = true;
+  }
+  if (info.duration) {
+    parseDuration.textContent = info.duration;
+    parseDuration.hidden = false;
+  } else {
+    parseDuration.hidden = true;
   }
 
   qualityChips.innerHTML = "";
-  const options = [{ mode: "best", label: "最佳画质" }];
+  const sizes = info.sizes || {};
+  const options = [{ mode: "best", label: "最佳画质", size: null }];
   const heights = info.heights || [];
   for (const std of [2160, 1440, 1080, 720, 480, 360]) {
     if (heights.some((h) => h >= std)) {
-      options.push({ mode: String(std), label: std >= 2160 ? "4K" : `${std}P` });
+      options.push({
+        mode: String(std),
+        label: std >= 2160 ? "4K" : `${std}P`,
+        size: sizes[String(std)] || null,
+      });
     }
   }
-  options.push({ mode: "audio", label: "仅音频 MP3" });
+  options.push({ mode: "audio", label: "仅音频 MP3", size: null });
 
   if (!options.some((o) => o.mode === selectedMode)) selectedMode = "best";
   for (const opt of options) {
     const chip = document.createElement("button");
     chip.className = "chip" + (opt.mode === selectedMode ? " active" : "");
-    chip.textContent = opt.label;
     chip.dataset.mode = opt.mode;
+    const label = document.createElement("span");
+    label.textContent = opt.label;
+    chip.appendChild(label);
+    if (opt.size) {
+      const sz = document.createElement("span");
+      sz.className = "sz num";
+      sz.textContent = `约 ${fmtBytes(opt.size)}`;
+      chip.appendChild(sz);
+    }
     chip.addEventListener("click", () => {
       selectedMode = opt.mode;
       qualityChips.querySelectorAll(".chip").forEach((c) =>
@@ -138,31 +187,37 @@ function renderParsePanel(info) {
 // ---------- 下载任务 ----------
 
 function createTaskRow(taskId, title, thumb, mode) {
-  const li = document.createElement("li");
-  li.className = "task-row";
+  const card = document.createElement("div");
+  card.className = "card";
 
+  const wrap = document.createElement("div");
+  wrap.className = "thumb-wrap";
   const img = document.createElement("img");
-  img.className = "task-thumb";
   img.alt = "";
   img.referrerPolicy = "no-referrer";
   if (thumb) img.src = thumb;
-  else img.hidden = true;
+  else wrap.hidden = true;
+  wrap.appendChild(img);
 
   const body = document.createElement("div");
-  body.className = "task-body";
+  body.className = "card-body";
 
-  const top = document.createElement("div");
-  top.className = "task-top";
+  const head = document.createElement("div");
+  head.style.display = "flex";
+  head.style.alignItems = "flex-start";
+  head.style.gap = "10px";
   const titleEl = document.createElement("p");
-  titleEl.className = "task-title";
+  titleEl.className = "card-title";
+  titleEl.style.flex = "1";
+  titleEl.style.minWidth = "0";
   titleEl.textContent = title;
   const pill = document.createElement("span");
   pill.className = "pill";
   pill.textContent = "等待中";
-  top.append(titleEl, pill);
+  head.append(titleEl, pill);
 
-  const meta = document.createElement("div");
-  meta.className = "tmeta num";
+  const meta = document.createElement("p");
+  meta.className = "card-meta num";
   const quality = document.createElement("span");
   quality.textContent = modeLabel(mode);
   const sizeEl = document.createElement("span");
@@ -180,16 +235,16 @@ function createTaskRow(taskId, title, thumb, mode) {
   msg.className = "task-msg";
   msg.hidden = true;
 
-  body.append(top, meta, bar, msg);
+  body.append(head, meta, bar, msg);
 
   const actions = document.createElement("div");
-  actions.className = "task-actions";
+  actions.className = "task-acts";
 
-  li.append(img, body, actions);
-  taskList.prepend(li);
+  card.append(wrap, body, actions);
+  taskList.prepend(card);
 
   return {
-    row: li, pill, fill, meta, sizeEl, speedEl, etaEl, msg, actions,
+    row: card, pill, fill, meta, sizeEl, speedEl, etaEl, msg, actions,
     url: "", mode, title, running: false,
   };
 }
@@ -215,6 +270,8 @@ function setRowError(t, text) {
   t.msg.className = "task-msg err";
   t.msg.textContent = text;
   setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
+  applyFilter();
+  updateCount();
 }
 
 function setRowActions(t, list) {
@@ -252,6 +309,7 @@ async function startDownload() {
     t.url = info.webpage_url;
     tasks.set(data.task_id, t);
     updateCount();
+    applyFilter();
     setRowActions(t, [
       { label: "取消", cls: "danger", fn: () => cancelTask(data.task_id, t) },
     ]);
@@ -299,6 +357,8 @@ async function retryTask(t) {
 
 function listenProgress(taskId, t) {
   t.running = true;
+  applyFilter();
+  updateCount();
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/api/ws/${taskId}`);
 
@@ -347,12 +407,16 @@ function handleStatus(taskId, t, m) {
         download: displayName,
       },
     ]);
+    applyFilter();
+    updateCount();
   } else if (m.status === "cancelled") {
     t.running = false;
     t.fill.classList.remove("indeterminate");
     setPill(t, "", "已取消");
     clearProgressMeta(t);
     setRowActions(t, [{ label: "重试", cls: "", fn: () => retryTask(t) }]);
+    applyFilter();
+    updateCount();
   } else if (m.status === "error") {
     setRowError(t, m.error || "未知错误");
   }
@@ -420,6 +484,20 @@ async function saveSettings() {
     settingsSave.disabled = false;
   }
 }
+
+// ---------- 剪贴板感应 ----------
+
+// 窗口获得焦点时看一眼剪贴板，是视频链接就自动填入并解析
+window.addEventListener("focus", async () => {
+  try {
+    const text = (await navigator.clipboard.readText() || "").trim();
+    if (!/^https?:\/\/\S+$/i.test(text)) return;
+    if (text === urlInput.value.trim()) return;
+    if (!parsePanel.hidden) return; // 有解析结果时不打扰
+    urlInput.value = text;
+    parseUrl();
+  } catch { /* 剪贴板权限被拒等情况，静默忽略 */ }
+});
 
 // ---------- 事件绑定 ----------
 

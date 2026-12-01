@@ -168,6 +168,27 @@ def _push_to_subs(task: dict, event: dict):
         q.put_nowait(event)
 
 
+def friendly_error(msg: str) -> str:
+    """把下载引擎的英文报错翻译成人话，并给出下一步建议。"""
+    m = msg.lower()
+    if "sign in" in m or "login" in m or "cookies" in m or "members only" in m:
+        return "这个视频需要登录账号才能下载（可能是会员专属内容），蝌蚪暂时不支持登录态下载"
+    if "private" in m:
+        return "这是私密视频，只有发布者授权的观众才能观看，无法下载"
+    if "drm" in m:
+        return "这个视频受 DRM 加密保护，无法下载"
+    if "unavailable" in m or "removed" in m or "404" in m or "does not exist" in m:
+        return "视频已被删除或链接已失效，请确认链接是最新的"
+    if "geo" in m or "region" in m or "country" in m or "403" in m:
+        return "这个视频有地区限制，如果开了代理，请在右上角「设置」里确认代理已生效"
+    if "unsupported url" in m:
+        return "暂不支持这个网站的链接，换一个链接试试"
+    if "timed out" in m or "timeout" in m:
+        extra = "" if get_proxy() else "，如访问海外站点，请点右上角「设置」填写代理"
+        return f"连接超时{extra}"
+    return msg
+
+
 @app.post("/api/info")
 async def api_info(req: InfoReq):
     url = req.url.strip()
@@ -189,20 +210,38 @@ async def api_info(req: InfoReq):
     try:
         info = await asyncio.wait_for(asyncio.to_thread(work), timeout=90)
     except Exception as e:
-        msg = f"解析失败：{e}"
-        # 连接超时且未配置代理时，引导用户去设置代理
-        if not get_proxy() and ("timed out" in msg or "Timeout" in msg):
-            msg += "（连接超时，如访问海外站点，请点右上角「设置」填写代理）"
-        raise HTTPException(400, msg)
+        raise HTTPException(400, friendly_error(str(e)))
 
+    formats = info.get("formats", [])
     heights = sorted(
         {
             f["height"]
-            for f in info.get("formats", [])
+            for f in formats
             if f.get("vcodec") not in (None, "none") and f.get("height")
         },
         reverse=True,
     )
+
+    # 每个标准清晰度档位的预估总大小（视频流 + 最佳音频流）
+    def size_of(f):
+        return f.get("filesize") or f.get("filesize_approx")
+
+    def est_size(h: int):
+        vs = [
+            f for f in formats
+            if f.get("height") == h and f.get("vcodec") not in (None, "none")
+        ]
+        best = max((size_of(f) or 0 for f in vs), default=0)
+        if not best:
+            return None
+        audios = [
+            f for f in formats
+            if f.get("acodec") not in (None, "none") and f.get("vcodec") in (None, "none")
+        ]
+        abest = max((size_of(f) or 0 for f in audios), default=0)
+        return best + abest if abest else best
+
+    sizes = {str(h): est_size(h) for h in heights}
     return {
         "title": info.get("title") or "未命名视频",
         "uploader": info.get("uploader") or info.get("channel") or "",
@@ -211,6 +250,7 @@ async def api_info(req: InfoReq):
         "webpage_url": info.get("webpage_url") or url,
         "site": info.get("extractor_key") or "",
         "heights": heights,
+        "sizes": {k: v for k, v in sizes.items() if v},
     }
 
 
@@ -317,7 +357,8 @@ def run_download(task: dict, req: DLReq):
         cleanup()
         broadcast(
             task,
-            {"type": "status", "status": "error", "error": str(e)[:500]},
+            {"type": "status", "status": "error",
+             "error": friendly_error(str(e))[:500]},
         )
 
 
