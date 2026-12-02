@@ -28,7 +28,7 @@ jobs:
           - os: macos-15-intel # 用 Intel 机器构建 Mac 通用包（Intel 和 M 系列都能跑）
             platform: macos
             sep: ":"          # macOS / Linux 用冒号
-            artifact: kedou-macos
+            artifact: kedou-macos.dmg
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -44,14 +44,14 @@ jobs:
         shell: bash
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
-          ${WINFLAG}
+          ${BUNDLEFLAG}
           --name "Tadpole"
           --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg
           --add-data "app${{ matrix.sep }}app"
           launcher.py
         env:
-          # Windows 不显示控制台黑窗口；macOS 保留 Terminal 输出便于排障
-          WINFLAG: ${{ matrix.platform == 'windows' && '--noconsole' || '' }}
+          # Windows 不显示控制台黑窗口；macOS 打成标准 .app 应用包
+          BUNDLEFLAG: ${{ matrix.platform == 'windows' && '--noconsole' || '--windowed' }}
 
       - name: 整理产物文件名
         shell: bash
@@ -59,8 +59,11 @@ jobs:
           if [ "${{ matrix.platform }}" = "windows" ]; then
             mv "dist/Tadpole.exe" "dist/${{ matrix.artifact }}"
           else
-            mv "dist/Tadpole" "dist/${{ matrix.artifact }}"
-            chmod +x "dist/${{ matrix.artifact }}"
+            # 打包成标准 dmg 安装盘：拖入「应用程序」即完成安装
+            mkdir -p dist/dmg
+            cp -R "dist/Tadpole.app" dist/dmg/
+            ln -s /Applications dist/dmg/Applications
+            hdiutil create -volname "Tadpole" -srcfolder dist/dmg -ov -format UDZO "dist/${{ matrix.artifact }}"
           fi
 
       - name: 上传构建产物
