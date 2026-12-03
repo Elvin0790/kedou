@@ -42,7 +42,8 @@ python build.py
 推送到 `main` 分支后，Actions 会自动构建各平台免安装包，在 Actions 运行记录页的 **Artifacts** 里下载：
 
 - `kedou-windows.exe`（Windows）
-- `kedou-macos.dmg`（Mac 安装盘，Intel 和 M 系列芯片都能用）
+- `kedou-macos-arm64.dmg`（Mac M 系列芯片，原生版）
+- `kedou-macos.dmg`（老款 Intel 芯片 Mac）
 
 打一个 tag 会自动生成正式 Release 下载页：
 
@@ -56,9 +57,9 @@ git push origin v1.0.0
 **Windows**：双击 exe → 若提示"Windows 已保护你的电脑"，点「更多信息 → 仍要运行」→ 浏览器会自动打开下载器界面。程序没有控制台窗口，**点界面左侧边栏底部的「退出」即可关闭**。
 
 **macOS**：
-1. 双击下载的 dmg，把 Tadpole 拖进「应用程序」文件夹
-2. 首次打开：在「应用程序」里按住 Control 点 Tadpole → 选「打开」即可（新软件没有苹果签名，这个操作只需做一次）
-3. M 系列芯片的 Mac 首次运行时，系统会提示安装 Rosetta 转译组件，点「安装」即可（一次安装，以后所有同类软件通用）。
+1. 按芯片选版本：M1/M2/M3/M4/M5 等 M 系列下 `kedou-macos-arm64.dmg`；老款 Intel 芯片下 `kedou-macos.dmg`
+2. 双击 dmg，把 Tadpole 拖进「应用程序」文件夹
+3. 首次打开：在「应用程序」里按住 Control 点 Tadpole → 选「打开」即可（新软件没有苹果签名，这个操作只需做一次）
 
 **通用**：
 - 下载的文件保存在程序同目录的 `downloads` 文件夹
