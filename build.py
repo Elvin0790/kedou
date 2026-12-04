@@ -10,7 +10,7 @@ sep = ";" if sys.platform == "win32" else ":"
 cmd = [
     sys.executable, "-m", "PyInstaller",
     "--noconfirm", "--clean", "--onefile",
-    "--name", "Tadpole",
+    "--name", "Drop",
     "--icon", "assets/icon.ico",
     "--collect-all", "yt_dlp",
     "--collect-all", "uvicorn",

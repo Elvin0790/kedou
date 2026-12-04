@@ -2,7 +2,7 @@
   "name": "kedou",
   "version": "1.0.0",
   "private": true,
-  "description": "Tadpole · 本地视频下载工具（Python FastAPI 后端 + 单页前端）",
+  "description": "Drop · 本地视频下载工具（Python FastAPI 后端 + 单页前端）",
   "scripts": {
     "dev": ".venv\\Scripts\\python.exe server.py"
   }

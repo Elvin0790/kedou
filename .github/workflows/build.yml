@@ -49,7 +49,7 @@ jobs:
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
           ${BUNDLEFLAG} ${ICONFLAG}
-          --name "Tadpole"
+          --name "Drop"
           --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg
           --add-data "app${{ matrix.sep }}app"
           launcher.py
@@ -63,13 +63,13 @@ jobs:
         shell: bash
         run: |
           if [ "${{ matrix.platform }}" = "windows" ]; then
-            mv "dist/Tadpole.exe" "dist/${{ matrix.artifact }}"
+            mv "dist/Drop.exe" "dist/${{ matrix.artifact }}"
           else
             # 打包成标准 dmg 安装盘：拖入「应用程序」即完成安装
             mkdir -p dist/dmg
-            cp -R "dist/Tadpole.app" dist/dmg/
+            cp -R "dist/Drop.app" dist/dmg/
             ln -s /Applications dist/dmg/Applications
-            hdiutil create -volname "Tadpole" -srcfolder dist/dmg -ov -format UDZO "dist/${{ matrix.artifact }}"
+            hdiutil create -volname "Drop" -srcfolder dist/dmg -ov -format UDZO "dist/${{ matrix.artifact }}"
           fi
 
       - name: 上传构建产物
