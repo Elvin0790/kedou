@@ -29,7 +29,7 @@ jobs:
             platform: macos
             sep: ":"          # macOS / Linux 用冒号
             artifact: kedou-macos.dmg
-          - os: macos-14      # M 系列（Apple Silicon）原生安装盘（macos-15 容量紧张时用 14 池）
+          - os: macos-15      # M 系列（Apple Silicon）原生安装盘
             platform: macos
             sep: ":"
             artifact: kedou-macos-arm64.dmg
