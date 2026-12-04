@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
-          ${BUNDLEFLAG}
+          ${BUNDLEFLAG} ${ICONFLAG}
           --name "Tadpole"
           --collect-all yt_dlp --collect-all uvicorn --collect-all imageio_ffmpeg
           --add-data "app${{ matrix.sep }}app"
@@ -56,6 +56,8 @@ jobs:
         env:
           # Windows 不显示控制台黑窗口；macOS 打成标准 .app 应用包
           BUNDLEFLAG: ${{ matrix.platform == 'windows' && '--noconsole' || '--windowed' }}
+          # 各平台的应用图标
+          ICONFLAG: ${{ matrix.platform == 'windows' && '--icon assets/icon.ico' || '--icon assets/icon.icns' }}
 
       - name: 整理产物文件名
         shell: bash

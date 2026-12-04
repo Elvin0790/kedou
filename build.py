@@ -11,6 +11,7 @@ cmd = [
     sys.executable, "-m", "PyInstaller",
     "--noconfirm", "--clean", "--onefile",
     "--name", "Tadpole",
+    "--icon", "assets/icon.ico",
     "--collect-all", "yt_dlp",
     "--collect-all", "uvicorn",
     "--collect-all", "imageio_ffmpeg",
